@@ -158,14 +158,16 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
       height: '842pt',
       padding: '50pt 40pt',
       boxSizing: 'border-box',
+      overflow: 'hidden',
   };
 
   if (template === 'corporate-blue') {
     return (
      <div className="space-y-8">
         {/* Page 1 */}
-        <div id="resume-preview-p1" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
+        <div id="resume-preview-p1" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0", t.container)}>
           <div className="flex h-full">
+            {/* Page 1: Left Column */}
             <div style={{ width: '65%', paddingRight: '20px' }}>
               <header className="flex items-center mb-8">
                 <Avatar className="h-24 w-24 mr-6">
@@ -198,6 +200,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                 </section>}
               </main>
             </div>
+            {/* Page 1: Right Column (Sidebar) */}
             <aside style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
               <div className="flex flex-col h-full">
                 <section id="contact" className="mb-8">
@@ -223,8 +226,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
         </div>
 
         {/* Page 2 */}
-        <div id="resume-preview-p2" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
+        <div id="resume-preview-p2" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0", t.container)}>
             <div className="flex h-full">
+                 {/* Page 2: Left Column */}
                 <main style={{ width: '65%', paddingRight: '20px' }}>
                     {experience.length > 0 && <section id="experience" className="mb-6">
                         <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Experience</h2>
@@ -256,6 +260,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                         </div>
                     </section>}
                 </main>
+                {/* Page 2: Right Column (Sidebar) */}
                  <aside style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
                     <div className="flex flex-col h-full">
                        {skills.content && <section id="skills" className="mb-8">
@@ -279,7 +284,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   return (
     <div className="space-y-8">
         {/* Page 1 */}
-        <div id="resume-preview-p1" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
+        <div id="resume-preview-p1" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0", t.container)}>
             <header className={cn(t.header, 'break-words')}>
                 <h1 className={t.headerName}>{personalInfo.name || "Your Name"}</h1>
                 <div className={t.contactInfo}>
@@ -322,8 +327,8 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
         </div>
 
         {/* Page 2 */}
-        <div id="resume-preview-p2" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
-             <main className="break-words pt-8">
+        <div id="resume-preview-p2" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0", t.container)}>
+             <main className="break-words">
                 {experience.length > 0 && <section id="experience" className="mb-8">
                 <h2 className={t.sectionTitle}>Work Experience</h2>
                 <div className="space-y-6">
@@ -370,4 +375,3 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   );
 }
 
-    
