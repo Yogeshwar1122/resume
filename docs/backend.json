@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "ResumeTemplate": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ResumeTemplate",
+      "type": "object",
+      "description": "Represents a resume template with its metadata, layout, and associated assets.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the resume template."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the resume template."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the resume template (e.g., Corporate, Tech, Creative)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the resume template."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Colors used in the resume template, represented as hex codes.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fontIds": {
+          "type": "array",
+          "description": "References to Font entities. (Relationship: ResumeTemplate 1:N Font)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sectionIds": {
+          "type": "array",
+          "description": "References to Section entities. (Relationship: ResumeTemplate 1:N Section)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assetUrls": {
+          "type": "array",
+          "description": "URLs to assets (images, icons, etc.) stored in Firebase Storage.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "downloadableFileUrl": {
+          "type": "string",
+          "description": "URL to the downloadable ZIP file containing the template (JSON + assets)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the template was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of when the template was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "description",
+        "colors",
+        "fontIds",
+        "sectionIds",
+        "assetUrls",
+        "downloadableFileUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Section": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Section",
+      "type": "object",
+      "description": "Represents a section within a resume template (e.g., Personal Information, Education, Experience).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the section."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the section (displayed on the resume)."
+        },
+        "fieldNames": {
+          "type": "array",
+          "description": "Array of input field names for this section.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "position": {
+          "type": "string",
+          "description": "Position of the section on the resume (top, middle, bottom)."
+        },
+        "style": {
+          "type": "string",
+          "description": "CSS style properties to apply to the section"
+        },
+        "layout": {
+          "type": "string",
+          "description": "Layout of the section (columns, grid, width ratio)."
+        },
+        "visibility": {
+          "type": "boolean",
+          "description": "Indicates whether the section is visible by default."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "fieldNames",
+        "position",
+        "style"
+      ]
+    },
+    "Font": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Font",
+      "type": "object",
+      "description": "Represents a font used in resume templates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the font."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the font (e.g., Roboto, Open Sans)."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL where the font file is located (in Firebase Storage or elsewhere)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "url"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/resumeTemplates/{resumeTemplateId}",
+        "definition": {
+          "entityName": "ResumeTemplate",
+          "schema": {
+            "$ref": "#/backend/entities/ResumeTemplate"
+          },
+          "description": "Stores resume templates, including metadata, layout, and asset URLs. Includes denormalized 'sectionIds' and 'fontIds' arrays for authorization independence.",
+          "params": [
+            {
+              "name": "resumeTemplateId",
+              "description": "Unique identifier for the resume template."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/sections/{sectionId}",
+        "definition": {
+          "entityName": "Section",
+          "schema": {
+            "$ref": "#/backend/entities/Section"
+          },
+          "description": "Stores section definitions for resume templates (e.g., Personal Information, Education).",
+          "params": [
+            {
+              "name": "sectionId",
+              "description": "Unique identifier for the section."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/fonts/{fontId}",
+        "definition": {
+          "entityName": "Font",
+          "schema": {
+            "$ref": "#/backend/entities/Font"
+          },
+          "description": "Stores font definitions used in resume templates.",
+          "params": [
+            {
+              "name": "fontId",
+              "description": "Unique identifier for the font."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage resume templates, sections, and fonts effectively while prioritizing authorization independence. It segregates data into collections based on entity type: `resumeTemplates`, `sections`, and `fonts`. Each collection contains documents representing individual entities. Relationships between `ResumeTemplate` and its associated `Section` and `Font` entities are managed by storing arrays of references (IDs) within the `ResumeTemplate` document itself (`sectionIds` and `fontIds`). This denormalization avoids the need for complex `get()` calls in security rules, thus ensuring authorization independence. To create collaborative templates, a `members` map with roles can be added to the `ResumeTemplate` entity, if required. For securing list operations (QAPs), each collection (`resumeTemplates`, `sections`, and `fonts`) maintains a homogeneous security posture, meaning all documents within a collection share the same security requirements. The structure also facilitates explicit state modeling and data clarity through standardized naming conventions and explicit fields."
+  }
+}
