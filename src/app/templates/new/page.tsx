@@ -11,12 +11,13 @@ import { Loader2, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { getSuggestedTemplate } from '@/lib/actions';
+import { getSuggestedTemplate } from '@/ai/flows/ai-suggested-template';
 
 const templateSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters'),
@@ -53,23 +54,23 @@ function NewTemplatePage() {
       return;
     }
     setIsAiLoading(true);
-    const result = await getSuggestedTemplate({ prompt: aiPrompt });
-    setIsAiLoading(false);
-
-    if (result.error || !result.data) {
-      toast({
-        variant: 'destructive',
-        title: 'AI Generation Failed',
-        description: result.error || 'Could not generate template details.',
-      });
-    } else {
-      form.setValue('name', result.data.name, { shouldValidate: true });
-      form.setValue('category', result.data.category, { shouldValidate: true });
-      form.setValue('description', result.data.description, { shouldValidate: true });
-      toast({
-        title: 'AI Details Generated!',
-        description: 'The form has been filled with the suggested details.',
-      });
+    try {
+        const result = await getSuggestedTemplate({ prompt: aiPrompt });
+        form.setValue('name', result.name, { shouldValidate: true });
+        form.setValue('category', result.category, { shouldValidate: true });
+        form.setValue('description', result.description, { shouldValidate: true });
+        toast({
+            title: 'AI Details Generated!',
+            description: 'The form has been filled with the suggested details.',
+        });
+    } catch (e: any) {
+        toast({
+            variant: 'destructive',
+            title: 'AI Generation Failed',
+            description: e.message || 'Could not generate template details.',
+        });
+    } finally {
+        setIsAiLoading(false);
     }
   }
 

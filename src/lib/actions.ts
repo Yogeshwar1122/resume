@@ -1,3 +1,4 @@
+
 'use server';
 
 import { getSuggestedContent as getSuggestedContentFromAI } from '@/ai/flows/ai-suggested-content';
@@ -24,6 +25,8 @@ export async function getSuggestedContent(input: z.infer<typeof actionInputSchem
   }
 }
 
+// Note: This is not used by the new AI-assisted creation flow, which calls the Genkit flow directly.
+// I am leaving it here in case it's needed elsewhere.
 const templateActionInputSchema = z.object({
   prompt: z.string(),
 });
