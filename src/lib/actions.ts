@@ -1,6 +1,7 @@
 'use server';
 
 import { getSuggestedContent as getSuggestedContentFromAI } from '@/ai/flows/ai-suggested-content';
+import { getSuggestedTemplate as getSuggestedTemplateFromAI, SuggestedTemplateOutput } from '@/ai/flows/ai-suggested-template';
 import { z } from 'zod';
 
 const actionInputSchema = z.object({
@@ -21,4 +22,23 @@ export async function getSuggestedContent(input: z.infer<typeof actionInputSchem
     console.error(e);
     return { error: 'Failed to get AI suggestion.' };
   }
+}
+
+const templateActionInputSchema = z.object({
+  prompt: z.string(),
+});
+
+export async function getSuggestedTemplate(input: z.infer<typeof templateActionInputSchema>): Promise<{ data?: SuggestedTemplateOutput, error?: string }> {
+    const parsedInput = templateActionInputSchema.safeParse(input);
+    if (!parsedInput.success) {
+        return { error: 'Invalid input' };
+    }
+
+    try {
+        const result = await getSuggestedTemplateFromAI(parsedInput.data);
+        return { data: result };
+    } catch (e) {
+        console.error(e);
+        return { error: 'Failed to get AI suggestion.' };
+    }
 }

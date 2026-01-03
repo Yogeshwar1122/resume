@@ -6,14 +6,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useState } from 'react';
+import { Loader2, Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuth, useFirestore, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { getSuggestedTemplate } from '@/lib/actions';
 
 const templateSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters'),
@@ -28,6 +31,8 @@ function NewTemplatePage() {
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [isAiLoading, setIsAiLoading] = useState(false);
 
   const form = useForm<TemplateFormData>({
     resolver: zodResolver(templateSchema),
@@ -37,6 +42,37 @@ function NewTemplatePage() {
       description: '',
     },
   });
+
+  async function handleAiGeneration() {
+    if (!aiPrompt) {
+      toast({
+        variant: 'destructive',
+        title: 'Prompt is empty',
+        description: 'Please enter a prompt to generate details.',
+      });
+      return;
+    }
+    setIsAiLoading(true);
+    const result = await getSuggestedTemplate({ prompt: aiPrompt });
+    setIsAiLoading(false);
+
+    if (result.error || !result.data) {
+      toast({
+        variant: 'destructive',
+        title: 'AI Generation Failed',
+        description: result.error || 'Could not generate template details.',
+      });
+    } else {
+      form.setValue('name', result.data.name, { shouldValidate: true });
+      form.setValue('category', result.data.category, { shouldValidate: true });
+      form.setValue('description', result.data.description, { shouldValidate: true });
+      toast({
+        title: 'AI Details Generated!',
+        description: 'The form has been filled with the suggested details.',
+      });
+    }
+  }
+
 
   async function onSubmit(values: TemplateFormData) {
     if (!firestore || !user) {
@@ -149,53 +185,77 @@ function NewTemplatePage() {
 
   return (
     <div className="container mx-auto p-8">
-      <h1 className="text-3xl font-bold mb-6">Create New Template</h1>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 max-w-2xl">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Template Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g., Professional Blue" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Category</FormLabel>
-                <FormControl>
-                  <Input placeholder="e.g., Corporate, Tech, Creative" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <Textarea placeholder="A clean and professional layout with blue accents..." {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : 'Save Template'}
-          </Button>
-        </form>
-      </Form>
+      <div className="max-w-2xl mx-auto">
+        <h1 className="text-3xl font-bold mb-2">Create New Template</h1>
+        <p className="text-muted-foreground mb-6">Start by describing your template or fill out the details manually.</p>
+        
+        <div className="space-y-4 mb-8 bg-card border rounded-lg p-6">
+            <h2 className="text-lg font-semibold">AI Assistant</h2>
+            <div className="space-y-2">
+                <Label htmlFor="ai-prompt">Template Idea</Label>
+                <div className="flex gap-2">
+                    <Input 
+                        id="ai-prompt"
+                        placeholder="e.g., 'A minimalist template for a graphic designer'" 
+                        value={aiPrompt}
+                        onChange={(e) => setAiPrompt(e.target.value)}
+                    />
+                    <Button type="button" onClick={handleAiGeneration} disabled={isAiLoading}>
+                        {isAiLoading ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                        Generate
+                    </Button>
+                </div>
+                 <FormDescription>Describe the template you want to create and the AI will fill in the details below.</FormDescription>
+            </div>
+        </div>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Template Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Professional Blue" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g., Corporate, Tech, Creative" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="A clean and professional layout with blue accents..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? 'Saving...' : 'Save Template'}
+            </Button>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }
