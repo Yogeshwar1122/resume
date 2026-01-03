@@ -186,17 +186,22 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                   <p className="text-sm text-slate-600 leading-relaxed">{personalInfo.summary}</p>
                 </section>}
                 
-                {education.length > 0 && <section id="education">
-                  <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-4">Education</h2>
-                  <div className="space-y-4">
-                    {education.map((edu) => (
-                      <div key={edu.id}>
-                        <h3 className="font-semibold">{edu.institution || "Institution"}</h3>
-                        <p className="text-sm opacity-90">{edu.degree || "Degree"}</p>
-                        <p className="text-xs opacity-70">{edu.graduationDate}</p>
-                      </div>
+                {experience.length > 0 && <section id="experience" className="mb-6">
+                    <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Experience</h2>
+                    <div className="space-y-4">
+                    {experience.map((exp) => (
+                        <div key={exp.id}>
+                        <div className="flex justify-between items-baseline">
+                            <h3 className="font-semibold text-slate-700">{exp.jobTitle || "Job Title"}</h3>
+                            <p className="text-xs text-slate-500">{exp.startDate} - {exp.endDate}</p>
+                        </div>
+                        <p className="text-sm text-slate-600">{exp.company || "Company"}</p>
+                        {exp.description && <ul className="mt-1 list-disc list-inside text-sm text-slate-600 space-y-1">
+                            {exp.description.split('\n').map((line, index) => line.trim() && <li key={index}>{line.replace(/^- /, '')}</li>)}
+                        </ul>}
+                        </div>
                     ))}
-                  </div>
+                    </div>
                 </section>}
               </main>
             </div>
@@ -220,6 +225,17 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     </p>}
                   </div>
                 </section>
+
+                {skills.content && <section id="skills" className="mb-8">
+                    <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Skills</h2>
+                    <ul className="list-disc list-inside text-sm space-y-1">
+                    {skills.content.split(',').map((skill, index) => skill.trim() && (
+                        <li key={index}>
+                            {skill.trim()}
+                        </li>
+                    ))}
+                    </ul>
+                </section>}
               </div>
             </aside>
           </div>
@@ -230,21 +246,16 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
             <div className="flex h-full">
                  {/* Page 2: Left Column */}
                 <main style={{ width: '65%', paddingRight: '20px' }}>
-                    {experience.length > 0 && <section id="experience" className="mb-6">
-                        <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Experience</h2>
+                    {education.length > 0 && <section id="education" className="mb-6">
+                        <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-4">Education</h2>
                         <div className="space-y-4">
-                        {experience.map((exp) => (
-                            <div key={exp.id}>
-                            <div className="flex justify-between items-baseline">
-                                <h3 className="font-semibold text-slate-700">{exp.jobTitle || "Job Title"}</h3>
-                                <p className="text-xs text-slate-500">{exp.startDate} - {exp.endDate}</p>
+                            {education.map((edu) => (
+                            <div key={edu.id}>
+                                <h3 className="font-semibold">{edu.institution || "Institution"}</h3>
+                                <p className="text-sm opacity-90">{edu.degree || "Degree"}</p>
+                                <p className="text-xs opacity-70">{edu.graduationDate}</p>
                             </div>
-                            <p className="text-sm text-slate-600">{exp.company || "Company"}</p>
-                            {exp.description && <ul className="mt-1 list-disc list-inside text-sm text-slate-600 space-y-1">
-                                {exp.description.split('\n').map((line, index) => line.trim() && <li key={index}>{line.replace(/^- /, '')}</li>)}
-                            </ul>}
-                            </div>
-                        ))}
+                            ))}
                         </div>
                     </section>}
 
@@ -261,18 +272,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     </section>}
                 </main>
                 {/* Page 2: Right Column (Sidebar) */}
-                 <aside style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
+                 <aside style={{ width: '35%'}} className="bg-slate-800 p-8 h-full overflow-hidden box-border">
                     <div className="flex flex-col h-full">
-                       {skills.content && <section id="skills" className="mb-8">
-                            <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Skills</h2>
-                            <ul className="list-disc list-inside text-sm space-y-1">
-                            {skills.content.split(',').map((skill, index) => skill.trim() && (
-                                <li key={index}>
-                                    {skill.trim()}
-                                </li>
-                            ))}
-                            </ul>
-                        </section>}
+                       {/* This sidebar is on page 2. Add content here if needed. */}
                     </div>
                  </aside>
             </div>
@@ -374,4 +376,5 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
+
 
