@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Timestamp } from 'firebase/firestore';
 
 export const personalInfoSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -51,9 +52,7 @@ export type Education = z.infer<typeof educationSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
 
-// Deprecated, will be removed
-export type Template = 'classic' | 'modern' | 'minimalist' | 'bold' | 'elegant' | 'deep-purple' | 'forest-green' | 'corporate-blue';
-
+export type Template = string;
 
 // From backend.json
 export type ResumeTemplate = {
@@ -67,6 +66,6 @@ export type ResumeTemplate = {
   sectionIds: string[];
   assetUrls: string[];
   downloadableFileUrl: string;
-  createdAt: string; 
-  updatedAt: string;
+  createdAt: Timestamp; 
+  updatedAt: Timestamp;
 };
