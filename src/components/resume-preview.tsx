@@ -28,7 +28,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     },
     modern: {
       container: "bg-gray-50 text-gray-900 shadow-xl",
-      header: "text-left bg-primary text-primary-foreground p-8 mb-8 -mx-12 -mt-12 rounded-t-lg",
+      header: "text-left bg-primary text-primary-foreground p-8 mb-8",
       headerName: "text-4xl font-bold font-headline",
       contactInfo: "flex items-center gap-x-6 gap-y-2 mt-3 text-sm text-primary-foreground/90 flex-wrap",
       sectionTitle: "text-lg font-bold uppercase tracking-wider text-primary/80 border-b-2 border-primary/20 pb-1 mb-4 font-headline",
@@ -54,7 +54,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     },
     bold: {
       container: "bg-white text-gray-800 shadow-lg",
-      header: "text-center bg-gray-900 text-white p-8 -mx-12 -mt-12 mb-8",
+      header: "text-center bg-gray-900 text-white p-8 mb-8",
       headerName: "text-5xl font-extrabold tracking-tight font-headline",
       contactInfo: "flex justify-center items-center gap-x-6 gap-y-2 mt-4 text-sm text-gray-300 flex-wrap",
       sectionTitle: "text-2xl font-extrabold text-gray-800 pb-2 mb-4 font-headline uppercase",
@@ -80,7 +80,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     },
     'deep-purple': {
       container: "bg-purple-50 text-purple-900 shadow-lg",
-      header: "text-left bg-purple-800 text-white p-8 mb-8 -mx-12 -mt-12 rounded-t-lg",
+      header: "text-left bg-purple-800 text-white p-8 mb-8",
       headerName: "text-4xl font-bold font-headline",
       contactInfo: "flex items-center gap-x-6 gap-y-2 mt-3 text-sm text-purple-200 flex-wrap",
       sectionTitle: "text-xl font-bold text-purple-800/90 border-b-2 border-purple-200 pb-1 mb-4 font-headline",
@@ -93,7 +93,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     },
     'forest-green': {
       container: "bg-green-50 text-green-900 shadow-lg",
-      header: "text-center bg-green-800 text-white p-8 -mx-12 -mt-12 mb-8",
+      header: "text-center bg-green-800 text-white p-8 mb-8",
       headerName: "text-5xl font-bold font-headline",
       contactInfo: "flex justify-center items-center gap-x-6 gap-y-2 mt-4 text-sm text-green-200 flex-wrap",
       sectionTitle: "text-2xl font-bold text-green-900 border-b-2 border-green-700/30 pb-2 mb-4 font-headline",
@@ -153,11 +153,18 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
   const t = templates[template as keyof typeof templates] || templates.classic;
 
+  const pageStyles: React.CSSProperties = {
+      width: '595pt',
+      height: '842pt',
+      padding: '50pt 40pt',
+      boxSizing: 'border-box',
+  };
+
   if (template === 'corporate-blue') {
     return (
-      <div id="resume-preview" className={cn("rounded-lg w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 aspect-[8.5/11]", t.container)}>
+      <div id="resume-preview" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
         <div className="flex h-full">
-          <div className="w-2/3 p-8">
+          <div style={{ width: '65%', paddingRight: '20px' }}>
             <header className="flex items-center mb-8">
               <Avatar className="h-24 w-24 mr-6">
                 <AvatarImage src={personalInfo.avatarUrl || 'https://picsum.photos/seed/1/200/200'} alt={personalInfo.name} />
@@ -194,21 +201,21 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
               </section>}
             </main>
           </div>
-          <div className="w-1/3 bg-slate-800 text-white p-8">
+          <div style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
             <div className="flex flex-col h-full">
               <section id="contact" className="mb-8">
                 <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Details</h2>
                 <div className="space-y-3 text-sm">
                   {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <Mail className="w-4 h-4" />
-                    <span>{personalInfo.email}</span>
+                    <span className="break-all">{personalInfo.email}</span>
                   </a>}
                   {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <Phone className="w-4 h-4" />
                     <span>{personalInfo.phone}</span>
                   </a>}
-                  {personalInfo.address && <p className="flex items-center gap-3">
-                    <MapPin className="w-4 h-4" />
+                  {personalInfo.address && <p className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 mt-1 shrink-0" />
                     <span>{personalInfo.address}</span>
                   </p>}
                 </div>
@@ -257,8 +264,8 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   }
 
   return (
-    <div id="resume-preview" className={cn("rounded-lg p-12 w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-8 aspect-[8.5/11]", t.container)}>
-      <header className={t.header}>
+    <div id="resume-preview" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
+      <header className={cn(t.header, 'break-words')}>
         <h1 className={t.headerName}>{personalInfo.name || "Your Name"}</h1>
         <div className={t.contactInfo}>
           {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
@@ -276,7 +283,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
         </div>
       </header>
 
-      <main>
+      <main className="break-words">
         {personalInfo.summary && <section id="summary" className="mb-8">
           <h2 className={t.sectionTitle}>Summary</h2>
           <p className={t.sectionContent}>{personalInfo.summary}</p>
@@ -341,3 +348,5 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
+
+    

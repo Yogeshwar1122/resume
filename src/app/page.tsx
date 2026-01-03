@@ -45,8 +45,10 @@ export default function Home() {
                 <Skeleton className="h-32 w-full" />
               </div>
             </div>
-            <div className="bg-muted/50 p-8 rounded-lg">
-                <Skeleton className="h-full w-full" />
+            <div className="bg-muted/50 p-8 rounded-lg flex items-center justify-center">
+                <div style={{ width: '595pt', height: '842pt' }} className="bg-white shadow-lg flex items-center justify-center">
+                    <Skeleton className="h-full w-full" />
+                </div>
             </div>
         </main>
       </div>
@@ -64,13 +66,13 @@ export default function Home() {
               <ResumeEditor value={resumeData} onChange={setResumeData} />
             </div>
           </aside>
-          <main className="bg-muted/50 overflow-y-auto p-8 print:!bg-white print:p-0 print:overflow-visible">
-              <div className="mx-auto max-w-4xl">
-                <ResumePreview data={resumeData} template={template} />
-              </div>
+          <main className="bg-muted/50 overflow-y-auto p-8 print:!bg-white print:p-0 print:overflow-visible flex justify-center">
+              <ResumePreview data={resumeData} template={template} />
           </main>
         </div>
       </div>
     </FirebaseClientProvider>
   );
 }
+
+    
