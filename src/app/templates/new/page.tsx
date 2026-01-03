@@ -124,7 +124,7 @@ function NewTemplatePage() {
           description: `The "${values.name}" template has been saved.`,
         });
         if (docRef) {
-          router.push(`/`); // Navigate back to home to see the new template
+          router.push(`/templates/${docRef.id}`); // Navigate to the new template's detail page
         }
       })
       // The .catch is handled inside addDocumentNonBlocking
