@@ -1,6 +1,7 @@
 import type { ResumeData, Template } from '@/lib/types';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 interface ResumePreviewProps {
   data: ResumeData;
@@ -102,9 +103,118 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
       descriptionList: "mt-2 list-disc list-inside text-green-700 space-y-1 text-sm",
       skillTag: "bg-green-200 text-green-800 rounded-full px-3 py-1 text-xs",
     },
+    'corporate-blue': {
+      container: "bg-white text-gray-800 shadow-lg",
+      // These are not used in the two-column layout, but are here for consistency
+      header: "", headerName: "", contactInfo: "", sectionTitle: "", sectionContent: "",
+      jobTitle: "", company: "", date: "", descriptionList: "", skillTag: "",
+    },
   };
 
   const t = templates[template] || templates.classic;
+
+  if (template === 'corporate-blue') {
+    return (
+      <div id="resume-preview" className={cn("rounded-lg w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 aspect-[8.5/11]", t.container)}>
+        <div className="flex h-full">
+          <div className="w-2/3 p-8">
+            <header className="flex items-center mb-8">
+              <Avatar className="h-24 w-24 mr-6">
+                <AvatarImage src={personalInfo.avatarUrl || 'https://picsum.photos/seed/1/200/200'} alt={personalInfo.name} />
+                <AvatarFallback>{personalInfo.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <div>
+                <h1 className="text-4xl font-bold text-slate-800 font-headline">{personalInfo.name || "Your Name"}</h1>
+                <p className="text-lg text-slate-600">{personalInfo.jobTitle || 'Job Title'}</p>
+              </div>
+            </header>
+
+            <main>
+              {personalInfo.summary && <section id="summary" className="mb-6">
+                <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Profile</h2>
+                <p className="text-sm text-slate-600 leading-relaxed">{personalInfo.summary}</p>
+              </section>}
+
+              {experience.length > 0 && <section id="experience" className="mb-6">
+                <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Experience</h2>
+                <div className="space-y-4">
+                  {experience.map((exp) => (
+                    <div key={exp.id}>
+                      <div className="flex justify-between items-baseline">
+                        <h3 className="font-semibold text-slate-700">{exp.jobTitle || "Job Title"}</h3>
+                        <p className="text-xs text-slate-500">{exp.startDate} - {exp.endDate}</p>
+                      </div>
+                      <p className="text-sm text-slate-600">{exp.company || "Company"}</p>
+                      {exp.description && <ul className="mt-1 list-disc list-inside text-sm text-slate-600 space-y-1">
+                        {exp.description.split('\n').map((line, index) => line.trim() && <li key={index}>{line.replace(/^- /, '')}</li>)}
+                      </ul>}
+                    </div>
+                  ))}
+                </div>
+              </section>}
+            </main>
+          </div>
+          <div className="w-1/3 bg-slate-800 text-white p-8">
+            <div className="flex flex-col h-full">
+              <section id="contact" className="mb-8">
+                <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Details</h2>
+                <div className="space-y-3 text-sm">
+                  {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                    <Mail className="w-4 h-4" />
+                    <span>{personalInfo.email}</span>
+                  </a>}
+                  {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                    <Phone className="w-4 h-4" />
+                    <span>{personalInfo.phone}</span>
+                  </a>}
+                  {personalInfo.address && <p className="flex items-center gap-3">
+                    <MapPin className="w-4 h-4" />
+                    <span>{personalInfo.address}</span>
+                  </p>}
+                </div>
+              </section>
+
+              {skills.content && <section id="skills" className="mb-8">
+                <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Skills</h2>
+                <ul className="list-disc list-inside text-sm space-y-1">
+                  {skills.content.split(',').map((skill, index) => skill.trim() && (
+                      <li key={index}>
+                          {skill.trim()}
+                      </li>
+                  ))}
+                </ul>
+              </section>}
+
+               {projects && projects.length > 0 && <section id="projects" className="mb-8">
+                <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Projects</h2>
+                <div className="space-y-4">
+                  {projects.map((proj) => (
+                    <div key={proj.id}>
+                      <h3 className="font-semibold">{proj.name || "Project Name"}</h3>
+                      {proj.description && <p className="text-sm opacity-90 mt-1">{proj.description}</p>}
+                    </div>
+                  ))}
+                </div>
+              </section>}
+
+              {education.length > 0 && <section id="education">
+                <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Education</h2>
+                <div className="space-y-4">
+                  {education.map((edu) => (
+                    <div key={edu.id}>
+                       <h3 className="font-semibold">{edu.institution || "Institution"}</h3>
+                      <p className="text-sm opacity-90">{edu.degree || "Degree"}</p>
+                      <p className="text-xs opacity-70">{edu.graduationDate}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div id="resume-preview" className={cn("rounded-lg p-12 w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-8 aspect-[8.5/11]", t.container)}>

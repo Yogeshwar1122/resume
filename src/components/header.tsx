@@ -39,6 +39,7 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
                     <SelectItem value="elegant">Elegant</SelectItem>
                     <SelectItem value="deep-purple">Deep Purple</SelectItem>
                     <SelectItem value="forest-green">Forest Green</SelectItem>
+                    <SelectItem value="corporate-blue">Corporate Blue</SelectItem>
                 </SelectContent>
             </Select>
             <Button variant="default" onClick={handlePrint}>

@@ -6,6 +6,8 @@ export const personalInfoSchema = z.object({
   phone: z.string(),
   address: z.string(),
   summary: z.string(),
+  avatarUrl: z.string().optional(),
+  jobTitle: z.string().optional(),
 });
 
 export const experienceSchema = z.object({
@@ -48,4 +50,4 @@ export type Experience = z.infer<typeof experienceSchema>;
 export type Education = z.infer<typeof educationSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
-export type Template = 'classic' | 'modern' | 'minimalist' | 'bold' | 'elegant' | 'deep-purple' | 'forest-green';
+export type Template = 'classic' | 'modern' | 'minimalist' | 'bold' | 'elegant' | 'deep-purple' | 'forest-green' | 'corporate-blue';
