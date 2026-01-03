@@ -101,19 +101,13 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   // Simple content distribution logic
   pages[0].summary = true;
   pages[0].experience = experience.slice(0, 2);
+  pages[0].skills = true;
   
   pages[1].experience = experience.slice(2);
   pages[1].education = education;
   pages[1].projects = projects.slice(0, 1);
 
   pages[2].projects = projects.slice(1);
-
-  if (template === 'corporate-blue') {
-      pages[0].skills = true;
-  } else {
-      if (pages[3]) pages[3].skills = true;
-  }
-
 
   // Filter out empty pages for rendering, but always render at least one.
   let pagesToRender = pages.filter(p => p.summary || p.experience.length > 0 || p.education.length > 0 || p.projects.length > 0 || p.skills);
