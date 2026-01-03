@@ -1,108 +1,51 @@
-/**
- * # Core Philosophy
- * This ruleset establishes a "Public Read, Owner-Only Write" security model.
- * The primary goal is to allow any user, including anonymous visitors, to browse and
- * view all resume templates, sections, and fonts. This supports the core feature of a
- * public template library. Write operations (creating, editing, deleting) are restricted
- * to authenticated users, who can only modify the documents they originally created.
- *
- * # Data Structure
- * The data is organized into three distinct, top-level collections:
- * - `/resumeTemplates/{resumeTemplateId}`: Stores the main template documents.
- * - `/sections/{sectionId}`: Contains reusable section definitions.
- * - `/fonts/{fontId}`: Contains reusable font definitions.
- * This flat structure promotes a homogeneous and easy-to-understand security posture
- * for each data type.
- *
- * # Key Security Decisions
- * - **Public Read Access**: All collections (`resumeTemplates`, `sections`, `fonts`) are
- *   publicly readable to support browsing and discovery by any user.
- * - **Authenticated Writes**: Only signed-in users are permitted to create new documents.
- * - **Document Ownership**: Updates and deletes are strictly limited to the original
- *   creator of a document. This is enforced by a `creatorId` field that must be
- *   present on every document.
- * - **Admin Role**: This ruleset does not implement a global "admin" role. Authorization
- *   for modifications is decentralized and based solely on document ownership.
- *
- * # Denormalization for Authorization
- * To enforce ownership for writes, each document in every collection (`resumeTemplates`,
- * `sections`, `fonts`) MUST contain a `creatorId` field storing the UID of the user
- * who created it. This avoids any cross-document `get()` calls, ensuring rules are
- * fast, scalable, and cost-effective. For example, a rule on `/resumeTemplates/{id}`
- * can simply check `resource.data.creatorId == request.auth.uid` without reading
- * from any other collection.
- *
- * # Structural Segregation
- * This model does not require structural segregation as all data within the defined
- * collections is intended for public viewing. There is no concept of private "drafts"
 
- * versus "published" content that would necessitate separate collections.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(creatorId) {
+      return isSignedIn() && request.auth.uid == creatorId;
+    }
 
     /**
      * @description Controls access to resume templates. Templates are public for anyone to read,
      * but can only be created by signed-in users and modified or deleted by their original author.
      * @path /resumeTemplates/{resumeTemplateId}
-     * @allow (get) Any user, signed-in or anonymous, retrieving a single template.
-     * @allow (create) auth.uid=='user_abc' creating a new template with `{ creatorId: 'user_abc', ... }`.
-     * @deny (update) auth.uid=='user_xyz' trying to update a template where `resource.data.creatorId` is 'user_abc'.
-     * @principle Public Read with Owner-Only Writes.
      */
     match /resumeTemplates/{resumeTemplateId} {
       allow get, list: if true;
-
-      // CRITICAL: The 'ResumeTemplate' entity in the backend schema is missing an ownership field
-      // like 'creatorId' or 'ownerId'. Without this field, it's impossible to securely determine
-      // who is allowed to create, update, or delete documents. Writes are disabled until the
-      // schema is updated to include this required authorization field.
-      allow create: if request.auth != null && request.resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isSignedIn() && request.resource.data.creatorId == request.auth.uid;`
-      allow update: if request.auth != null && request.resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isExistingOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;`
-      allow delete: if request.auth != null && resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isExistingOwner(resource.data.creatorId);`
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update: if isOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;
+      allow delete: if isOwner(resource.data.creatorId);
     }
 
     /**
      * @description Controls access to template sections. Sections are public for anyone to read,
      * but can only be created by signed-in users and modified or deleted by their original author.
      * @path /sections/{sectionId}
-     * @allow (list) Any user, signed-in or anonymous, listing all available sections.
-     * @allow (create) auth.uid=='user_abc' creating a new section with `{ creatorId: 'user_abc', ... }`.
-     * @deny (delete) auth.uid=='user_xyz' trying to delete a section where `resource.data.creatorId` is 'user_abc'.
-     * @principle Public Read with Owner-Only Writes.
      */
     match /sections/{sectionId} {
       allow get, list: if true;
-
-      // CRITICAL: The 'Section' entity in the backend schema is missing an ownership field
-      // like 'creatorId' or 'ownerId'. Without this field, it's impossible to securely determine
-      // who is allowed to create, update, or delete documents. Writes are disabled until the
-      // schema is updated to include this required authorization field.
-      allow create: if request.auth != null && request.resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isSignedIn() && request.resource.data.creatorId == request.auth.uid;`
-      allow update: if request.auth != null && request.resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isExistingOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;`
-      allow delete: if request.auth != null && resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isExistingOwner(resource.data.creatorId);`
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update: if isOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;
+      allow delete: if isOwner(resource.data.creatorId);
     }
 
     /**
      * @description Controls access to fonts. Fonts are public for anyone to read,
      * but can only be created by signed-in users and modified or deleted by their original author.
      * @path /fonts/{fontId}
-     * @allow (get) Any user, signed-in or anonymous, retrieving a single font definition.
-     * @allow (create) auth.uid=='user_abc' creating a new font with `{ creatorId: 'user_abc', ... }`.
-     * @deny (update) A user trying to change the `creatorId` of an existing font.
-     * @principle Public Read with Owner-Only Writes.
      */
     match /fonts/{fontId} {
       allow get, list: if true;
-
-      // CRITICAL: The 'Font' entity in the backend schema is missing an ownership field
-      // like 'creatorId' or 'ownerId'. Without this field, it's impossible to securely determine
-      // who is allowed to create, update, or delete documents. Writes are disabled until the
-      // schema is updated to include this required authorization field.
-      allow create: if request.auth != null && request.resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isSignedIn() && request.resource.data.creatorId == request.auth.uid;`
-      allow update: if request.auth != null && request.resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isExistingOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;`
-      allow delete: if request.auth != null && resource.data.creatorId == request.auth.uid; // TODO: Add owner validation. Change to: `if isExistingOwner(resource.data.creatorId);`
+      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
+      allow update: if isOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;
+      allow delete: if isOwner(resource.data.creatorId);
     }
   }
 }

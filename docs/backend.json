@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "ResumeTemplate": {
@@ -9,6 +10,10 @@
         "id": {
           "type": "string",
           "description": "Unique identifier for the resume template."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "The UID of the user who created this template."
         },
         "name": {
           "type": "string",
@@ -38,7 +43,7 @@
         },
         "sectionIds": {
           "type": "array",
-          "description": "References to Section entities. (Relationship: ResumeTemplate 1:N Section)",
+          "description": "An ordered list of Section entity IDs that define the layout.",
           "items": {
             "type": "string"
           }
@@ -67,6 +72,7 @@
       },
       "required": [
         "id",
+        "creatorId",
         "name",
         "category",
         "description",
@@ -89,6 +95,10 @@
           "type": "string",
           "description": "Unique identifier for the section."
         },
+        "creatorId": {
+          "type": "string",
+          "description": "The UID of the user who created this section."
+        },
         "title": {
           "type": "string",
           "description": "Title of the section (displayed on the resume)."
@@ -106,7 +116,7 @@
         },
         "style": {
           "type": "string",
-          "description": "CSS style properties to apply to the section"
+          "description": "CSS style properties to apply to the section."
         },
         "layout": {
           "type": "string",
@@ -119,6 +129,7 @@
       },
       "required": [
         "id",
+        "creatorId",
         "title",
         "fieldNames",
         "position",
@@ -135,6 +146,10 @@
           "type": "string",
           "description": "Unique identifier for the font."
         },
+        "creatorId": {
+          "type": "string",
+          "description": "The UID of the user who created this font."
+        },
         "name": {
           "type": "string",
           "description": "Name of the font (e.g., Roboto, Open Sans)."
@@ -146,6 +161,7 @@
       },
       "required": [
         "id",
+        "creatorId",
         "name",
         "url"
       ]
