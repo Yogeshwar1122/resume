@@ -196,10 +196,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     ))}
                   </div>
                 </section>}
-
               </main>
             </div>
-            <div style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
+            <aside style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
               <div className="flex flex-col h-full">
                 <section id="contact" className="mb-8">
                   <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Details</h2>
@@ -219,47 +218,45 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                   </div>
                 </section>
               </div>
-            </div>
+            </aside>
           </div>
         </div>
 
         {/* Page 2 */}
         <div id="resume-preview-p2" style={pageStyles} className={cn("w-full max-w-4xl mx-auto font-body print:shadow-none print:rounded-none print:p-0 overflow-hidden", t.container)}>
             <div className="flex h-full">
-                <div style={{ width: '65%', paddingRight: '20px' }}>
-                     <main>
-                        {experience.length > 0 && <section id="experience" className="mb-6">
-                            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Experience</h2>
-                            <div className="space-y-4">
-                            {experience.map((exp) => (
-                                <div key={exp.id}>
-                                <div className="flex justify-between items-baseline">
-                                    <h3 className="font-semibold text-slate-700">{exp.jobTitle || "Job Title"}</h3>
-                                    <p className="text-xs text-slate-500">{exp.startDate} - {exp.endDate}</p>
-                                </div>
-                                <p className="text-sm text-slate-600">{exp.company || "Company"}</p>
-                                {exp.description && <ul className="mt-1 list-disc list-inside text-sm text-slate-600 space-y-1">
-                                    {exp.description.split('\n').map((line, index) => line.trim() && <li key={index}>{line.replace(/^- /, '')}</li>)}
-                                </ul>}
-                                </div>
-                            ))}
+                <main style={{ width: '65%', paddingRight: '20px' }}>
+                    {experience.length > 0 && <section id="experience" className="mb-6">
+                        <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Experience</h2>
+                        <div className="space-y-4">
+                        {experience.map((exp) => (
+                            <div key={exp.id}>
+                            <div className="flex justify-between items-baseline">
+                                <h3 className="font-semibold text-slate-700">{exp.jobTitle || "Job Title"}</h3>
+                                <p className="text-xs text-slate-500">{exp.startDate} - {exp.endDate}</p>
                             </div>
-                        </section>}
+                            <p className="text-sm text-slate-600">{exp.company || "Company"}</p>
+                            {exp.description && <ul className="mt-1 list-disc list-inside text-sm text-slate-600 space-y-1">
+                                {exp.description.split('\n').map((line, index) => line.trim() && <li key={index}>{line.replace(/^- /, '')}</li>)}
+                            </ul>}
+                            </div>
+                        ))}
+                        </div>
+                    </section>}
 
-                         {projects && projects.length > 0 && <section id="projects" className="mb-8">
-                            <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Projects</h2>
-                            <div className="space-y-4">
-                            {projects.map((proj) => (
-                                <div key={proj.id}>
-                                <h3 className="font-semibold">{proj.name || "Project Name"}</h3>
-                                {proj.description && <p className="text-sm mt-1">{proj.description}</p>}
-                                </div>
-                            ))}
+                     {projects && projects.length > 0 && <section id="projects" className="mb-8">
+                        <h2 className="text-lg font-bold text-slate-800 uppercase tracking-wider mb-2">Projects</h2>
+                        <div className="space-y-4">
+                        {projects.map((proj) => (
+                            <div key={proj.id}>
+                            <h3 className="font-semibold">{proj.name || "Project Name"}</h3>
+                            {proj.description && <p className="text-sm mt-1">{proj.description}</p>}
                             </div>
-                        </section>}
-                     </main>
-                </div>
-                 <div style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
+                        ))}
+                        </div>
+                    </section>}
+                </main>
+                 <aside style={{ width: '35%'}} className="bg-slate-800 text-white p-8 h-full overflow-hidden box-border">
                     <div className="flex flex-col h-full">
                        {skills.content && <section id="skills" className="mb-8">
                             <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Skills</h2>
@@ -272,7 +269,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                             </ul>
                         </section>}
                     </div>
-                 </div>
+                 </aside>
             </div>
         </div>
       </div>
@@ -373,3 +370,4 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   );
 }
 
+    
