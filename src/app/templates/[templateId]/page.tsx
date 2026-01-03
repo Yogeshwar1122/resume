@@ -73,12 +73,7 @@ function TemplateDetailPage() {
         // `values` will be set in the useEffect below to sync with fetched data
     });
     
-    const { fields: sectionFields, append: appendSection, remove: removeSection } = useFieldArray({
-        control: form.control,
-        name: "sections",
-        keyName: "key" // Use a different key name to avoid conflict with 'id'
-    });
-
+    // This effect synchronizes the form state with the fetched template data
     useEffect(() => {
       if (template) {
         form.reset(template);
@@ -101,6 +96,7 @@ function TemplateDetailPage() {
     const isOwner = user && template.creatorId === user.uid;
 
     const getSectionIndexBySectionId = (sectionId: string): number => {
+        // use form.getValues() to get the current array of sections from the form state
         return form.getValues('sections').findIndex(s => s.sectionId === sectionId);
     }
     
@@ -269,7 +265,7 @@ function TemplateDetailPage() {
 
                     <div className="space-y-8">
                         <h2 className="text-2xl font-semibold border-b pb-2">Pages &amp; Sections</h2>
-                        {form.getValues('pages').sort((a, b) => a.order - b.order).map((page: Page, pageIndex) => (
+                        {form.getValues('pages').sort((a, b) => a.order - b.order).map((page: Page) => (
                             <Card key={page.pageId}>
                                 <CardHeader>
                                     <CardTitle>{page.title}</CardTitle>
@@ -280,8 +276,11 @@ function TemplateDetailPage() {
                                         const sectionIndex = getSectionIndexBySectionId(sectionId);
                                         if (sectionIndex === -1) return null;
 
+                                        const section = form.getValues('sections')[sectionIndex];
+                                        if (!section) return null;
+
                                         return (
-                                            <Card key={sectionId} className="bg-muted/30 relative p-4">
+                                            <Card key={section.sectionId} className="bg-muted/30 relative p-4">
                                                 {isEditMode ? (
                                                     <div className="space-y-4">
                                                         <FormField
@@ -305,8 +304,8 @@ function TemplateDetailPage() {
                                                                     <FormLabel>Fields</FormLabel>
                                                                     <FormControl>
                                                                         <Textarea 
-                                                                            value={Array.isArray(field.value) ? field.value.join('\\n') : ''}
-                                                                            onChange={(e) => field.onChange(e.target.value.split('\\n'))}
+                                                                            value={Array.isArray(field.value) ? field.value.join('\n') : ''}
+                                                                            onChange={(e) => field.onChange(e.target.value.split('\n'))}
                                                                             placeholder="One field per line"
                                                                         />
                                                                     </FormControl>
@@ -321,13 +320,13 @@ function TemplateDetailPage() {
                                                 ) : (
                                                     <>
                                                         <CardHeader className="p-0 mb-2">
-                                                            <CardTitle className="text-lg">{form.getValues(`sections.${sectionIndex}.title`)}</CardTitle>
-                                                            <CardDescription>ID: {sectionId}</CardDescription>
+                                                            <CardTitle className="text-lg">{section.title}</CardTitle>
+                                                            <CardDescription>ID: {section.sectionId}</CardDescription>
                                                         </CardHeader>
                                                         <CardContent className="p-0">
                                                             <p className="text-sm font-medium mb-2">Fields:</p>
                                                             <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-                                                                {form.getValues(`sections.${sectionIndex}.fields`)?.map(field => <li key={field}>{field}</li>)}
+                                                                {section.fields?.map(field => <li key={field}>{field}</li>)}
                                                             </ul>
                                                         </CardContent>
                                                     </>
@@ -362,3 +361,5 @@ export default function TemplateDetail() {
         </FirebaseClientProvider>
     );
 }
+
+    
