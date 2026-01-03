@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState, useEffect } from 'react';
 
-import { useDoc, useFirestore, useMemoFirebase, useAuth } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import type { ResumeTemplate, Page, Section } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
-import { PlusCircle, Trash2, Edit, Save } from 'lucide-react';
+import { PlusCircle, Trash2, Edit, Save, Loader2 } from 'lucide-react';
 
 const sectionSchema = z.object({
   sectionId: z.string(),
@@ -57,7 +57,7 @@ function TemplateDetailPage() {
     const { templateId } = useParams();
     const router = useRouter();
     const firestore = useFirestore();
-    const { user } = useAuth();
+    const { user, isUserLoading } = useUser();
     const { toast } = useToast();
     const [isEditMode, setIsEditMode] = useState(false);
 
@@ -70,7 +70,7 @@ function TemplateDetailPage() {
 
     const form = useForm<z.infer<typeof templateSchema>>({
         resolver: zodResolver(templateSchema),
-        values: template, // Use values to sync form with fetched data
+        // `values` will be set in the useEffect below to sync with fetched data
     });
     
     const { fields: sectionFields, append: appendSection, remove: removeSection } = useFieldArray({
@@ -86,8 +86,8 @@ function TemplateDetailPage() {
     }, [template, form.reset]);
 
 
-    if (isLoading) {
-        return <div className="container mx-auto p-8">Loading template details...</div>;
+    if (isLoading || isUserLoading) {
+        return <div className="container mx-auto p-8 flex justify-center items-center h-64"><Loader2 className="animate-spin h-8 w-8 text-primary" /> <span className="ml-4">Loading template...</span></div>;
     }
 
     if (error) {
@@ -252,7 +252,8 @@ function TemplateDetailPage() {
                                 <>
                                     <Button type="button" variant="outline" onClick={() => { setIsEditMode(false); form.reset(template);}}>Cancel</Button>
                                     <Button type="submit" disabled={form.formState.isSubmitting}>
-                                        <Save className="mr-2 h-4 w-4" /> Save
+                                        {form.formState.isSubmitting ? <Loader2 className="animate-spin mr-2" /> : <Save className="mr-2 h-4 w-4" />}
+                                        Save
                                     </Button>
                                 </>
                                 )}
@@ -262,7 +263,7 @@ function TemplateDetailPage() {
 
                     <div className="space-y-8">
                         <h2 className="text-2xl font-semibold border-b pb-2">Pages &amp; Sections</h2>
-                        {form.getValues('pages').sort((a, b) => a.order - b.order).map((page: Page) => (
+                        {form.getValues('pages').sort((a, b) => a.order - b.order).map((page: Page, pageIndex) => (
                             <Card key={page.pageId}>
                                 <CardHeader>
                                     <CardTitle>{page.title}</CardTitle>
@@ -298,7 +299,7 @@ function TemplateDetailPage() {
                                                                     <FormLabel>Fields</FormLabel>
                                                                     <FormControl>
                                                                         <Textarea 
-                                                                            value={field.value.join('\\n')}
+                                                                            value={Array.isArray(field.value) ? field.value.join('\\n') : ''}
                                                                             onChange={(e) => field.onChange(e.target.value.split('\\n'))}
                                                                             placeholder="One field per line"
                                                                         />
@@ -320,7 +321,7 @@ function TemplateDetailPage() {
                                                         <CardContent className="p-0">
                                                             <p className="text-sm font-medium mb-2">Fields:</p>
                                                             <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-                                                                {form.getValues(`sections.${sectionIndex}.fields`).map(field => <li key={field}>{field}</li>)}
+                                                                {form.getValues(`sections.${sectionIndex}.fields`)?.map(field => <li key={field}>{field}</li>)}
                                                             </ul>
                                                         </CardContent>
                                                     </>
