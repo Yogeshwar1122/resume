@@ -39,6 +39,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
   const { fields: educationFields, append: appendEducation, remove: removeEducation } = useFieldArray({
     control: form.control,
     name: 'education',
+    keyName: 'key',
   });
 
   const { fields: projectFields, append: appendProject, remove: removeProject } = useFieldArray({
@@ -89,7 +90,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
   return (
     <Form {...form}>
       <form className="space-y-8">
-        <Accordion type="multiple" defaultValue={['personal-info', 'experience']} className="w-full">
+        <Accordion type="multiple" defaultValue={['personal-info', 'experience', 'skills']} className="w-full">
           <AccordionItem value="personal-info">
             <AccordionTrigger className="text-xl font-bold font-headline">Personal Information</AccordionTrigger>
             <AccordionContent className="space-y-4 pt-4">
@@ -97,6 +98,13 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl><Input placeholder="e.g. Jane Doe" {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+              )} />
+              <FormField name="personalInfo.jobTitle" control={form.control} render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Job Title / Role</FormLabel>
+                    <FormControl><Input placeholder="e.g. Senior Product Manager" {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
               )} />
@@ -189,7 +197,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
             <AccordionTrigger className="text-xl font-bold font-headline">Education</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
                 {educationFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg relative space-y-4 bg-card">
+                    <div key={field.key} className="p-4 border rounded-lg relative space-y-4 bg-card">
                         <FormField name={`education.${index}.institution`} control={form.control} render={({ field }) => (
                             <FormItem><FormLabel>Institution</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )} />

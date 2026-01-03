@@ -97,16 +97,16 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   // A real implementation would need to measure element heights.
   const MAX_PAGES = 4;
   const pages: PageContent[] = Array.from({ length: MAX_PAGES }, () => ({
-    experience: [], education: [], projects: [],
+    experience: [], education: [], projects: [], skills: false,
   }));
 
-  // Page 1: Always has first 2 experiences (or fewer if not available)
+  // Page 1 gets first experience
   pages[0].experience = experience.slice(0, 1);
   
-  // Page 2: Has next 3 experiences
+  // Page 2 gets next 3 experiences
   pages[1].experience = experience.slice(1, 4);
 
-  // Page 3: Has remaining experiences
+  // Page 3 gets remaining experiences
   if (experience.length > 4) {
       pages[2].experience = experience.slice(4);
   }
@@ -124,7 +124,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   // Filter out empty pages for rendering, but always render at least one.
   const pagesToRender = pages.filter(p => p.experience.length > 0 || p.education.length > 0 || p.projects.length > 0 || p.skills);
    if (pagesToRender.length === 0) {
-    pagesToRender.push({ experience: [], education: [], projects: [], skills: false }); // Push an empty page object if all are empty
+    pagesToRender.push({ experience: [], education: [], projects: [], skills: true }); // Push a page with skills if all else is empty
   }
 
 
@@ -159,7 +159,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   );
 
   const renderSkills = (skillsContent: string, isSidebar: boolean) => {
-    const skillsArray = skillsContent.split(',').map(s => s.trim()).filter(Boolean);
+    const skillsArray = skillsContent.split(/, ?|\n/).map(s => s.trim()).filter(Boolean);
     if(isSidebar) {
         const corpT = templates['corporate-blue'];
         return (
@@ -239,7 +239,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                             </div>
                         </section>
                     )}
-                    {page.skills && (
+                    {page.skills && skills.content && (
                         <section>
                             <h2 className={corpT.sidebarSectionTitle}>Skills</h2>
                             {renderSkills(skills.content, true)}
@@ -287,7 +287,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     <h2 className={t.sectionTitle}>Projects</h2>
                     <div className="space-y-6">{page.projects.map(renderProjects)}</div>
                 </section>}
-                {page.skills && <section>
+                {page.skills && skills.content && <section>
                     <h2 className={t.sectionTitle}>Skills</h2>
                     {renderSkills(skills.content, false)}
                 </section>}
