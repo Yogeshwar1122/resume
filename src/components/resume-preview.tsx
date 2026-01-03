@@ -1,3 +1,4 @@
+
 import type { ResumeData, Template, Experience, Education, Project } from '@/lib/types';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -75,7 +76,7 @@ const templates = {
       company: "text-sm text-slate-600",
       date: "text-xs text-slate-500",
       descriptionList: "mt-1 list-disc list-inside text-sm text-slate-600 space-y-1",
-      contactLink: "flex items-center gap-3 hover:opacity-80 transition-opacity",
+      contactLink: "flex items-start gap-3 hover:opacity-80 transition-opacity",
       skillList: "list-disc list-inside text-sm space-y-1 text-white",
     },
 };
@@ -85,6 +86,7 @@ type PageContent = {
     education: Education[];
     projects: Project[];
     skills?: boolean;
+    summary?: boolean;
 };
 
 export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps) {
@@ -93,32 +95,35 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
   const MAX_PAGES = 4;
   const pages: PageContent[] = Array.from({ length: MAX_PAGES }, () => ({
-    experience: [], education: [], projects: [], skills: false,
+    experience: [], education: [], projects: [], skills: false, summary: false
   }));
 
-  // Page 1 gets first experience
+  // Simple content distribution logic
+  // Page 1
+  pages[0].summary = true;
   pages[0].experience = experience.slice(0, 1);
-  pages[0].education = education.slice(0,1);
   
-  // Page 2 gets next 3 experiences
+  // Page 2
   pages[1].experience = experience.slice(1, 4);
-  pages[1].education = education.slice(1);
-  pages[1].projects = projects.slice(0, 2);
+  pages[1].education = education.slice(0,1);
 
-  // Page 3 gets remaining experiences
-  if (experience.length > 4) {
-      pages[2].experience = experience.slice(4);
+  // Page 3
+  pages[2].experience = experience.slice(4);
+  pages[2].education = education.slice(1);
+  pages[2].projects = projects;
+
+  // Page 1 gets skills in sidebar for corporate, otherwise on its own page
+  if (template === 'corporate-blue') {
+      pages[0].skills = true;
+  } else {
+      if (pages[3]) pages[3].skills = true;
   }
-  pages[2].projects = projects.slice(2);
-
-  // Page 1 gets skills
-  pages[0].skills = true;
 
 
   // Filter out empty pages for rendering, but always render at least one.
-  const pagesToRender = pages.filter(p => p.experience.length > 0 || p.education.length > 0 || p.projects.length > 0 || p.skills);
+  let pagesToRender = pages.filter(p => p.summary || p.experience.length > 0 || p.education.length > 0 || p.projects.length > 0 || p.skills);
    if (pagesToRender.length === 0) {
-    pagesToRender.push({ experience: [], education: [], projects: [], skills: true }); // Push a page with skills if all else is empty
+    pagesToRender.push({ experience: [], education: [], projects: [], skills: true, summary: true });
   }
 
 
@@ -175,7 +180,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
 
   if (template === 'corporate-blue') {
-     const corpT = templates['corporate-blue'];
+    const corpT = templates['corporate-blue'];
     return (
       <div className="space-y-4 print:space-y-0 font-body">
         {pagesToRender.map((page, pageIndex) => (
@@ -194,7 +199,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                                 <p className={corpT.jobTitlePreview}>{personalInfo.jobTitle}</p>
                             </div>
                         </header>
-                         {personalInfo.summary && <section id="summary" className="mb-6">
+                         {personalInfo.summary && page.summary && <section id="summary" className="mb-6">
                             <h2 className={corpT.sectionTitle}>Profile</h2>
                             <p className="text-sm text-slate-600 leading-relaxed">{personalInfo.summary}</p>
                         </section>}
@@ -202,7 +207,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                    )}
                   
                   {page.experience.length > 0 && <section className="mb-6">
-                      <h2 className={corpT.sectionTitle}>Experience {pageIndex > 0 && "(Continued)"}</h2>
+                      <h2 className={corpT.sectionTitle}>Experience {pageIndex > 0 && page.experience.length > 0 && "(Continued)"}</h2>
                       <div className="space-y-4">{page.experience.map(renderExperience)}</div>
                   </section>}
 
@@ -220,20 +225,20 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     {pageIndex === 0 && (
                         <section id="contact" className="mb-8">
                             <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                            <div className="space-y-3 text-sm break-words">
+                            <div className="space-y-3 text-sm">
                                 {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
-                                    <Mail className="w-4 h-4 shrink-0" /> <span>{personalInfo.email}</span>
+                                    <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
                                 </a>}
                                 {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={corpT.contactLink}>
-                                    <Phone className="w-4 h-4 shrink-0" /> <span className="whitespace-nowrap">{personalInfo.phone}</span>
+                                    <Phone className="w-4 h-4 shrink-0 mt-1" /> <span className="whitespace-nowrap">{personalInfo.phone}</span>
                                 </a>}
-                                {personalInfo.address && <p className="flex items-start gap-3">
+                                {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
                                     <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
                                 </p>}
                             </div>
                         </section>
                     )}
-                    {page.skills && skills.content && (
+                     {page.skills && skills.content && (
                         <section>
                             <h2 className={corpT.sidebarSectionTitle}>Skills</h2>
                             {renderSkills(skills.content, true)}
@@ -263,7 +268,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                 </header>
             )}
             <main className="break-words">
-                {pageIndex === 0 && personalInfo.summary && (
+                {page.summary && personalInfo.summary && (
                     <section id="summary" className="mb-8">
                         <h2 className={t.sectionTitle}>Summary</h2>
                         <p className={t.sectionContent}>{personalInfo.summary}</p>
