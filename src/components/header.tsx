@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -54,7 +55,7 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
                 <Button variant="outline" className="w-[180px] justify-start">
                   {selectedTemplate ? (
                     <>
-                      <div className="w-6 h-4 rounded-sm mr-2" style={{ backgroundColor: selectedTemplate.colors[0] || '#000' }}></div>
+                      <div className="w-6 h-4 rounded-sm mr-2" style={{ backgroundColor: selectedTemplate.colors?.primary || '#000' }}></div>
                       <span>{selectedTemplate.name}</span>
                     </>
                   ) : (

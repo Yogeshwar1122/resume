@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 import { Timestamp } from 'firebase/firestore';
 
@@ -54,18 +55,56 @@ export type Skills = z.infer<typeof skillsSchema>;
 
 export type Template = string;
 
-// From backend.json
+
+// From backend.json - Multi-page structure
+
+export type SectionStyle = {
+  fontSize?: number;
+  fontFamily?: string;
+  color?: string;
+  bold?: boolean;
+  italic?: boolean;
+};
+
+export type Section = {
+  sectionId: string;
+  pageId: string;
+  title: string;
+  fields: string[];
+  style: SectionStyle;
+  layout: 'single-column' | 'two-column' | 'grid';
+  visibility?: boolean;
+};
+
+export type Page = {
+  pageId: string;
+  title: string;
+  order: number;
+  layout: 'single-column' | 'two-column' | 'grid';
+  sections: Section[];
+};
+
 export type ResumeTemplate = {
   id: string;
   creatorId: string;
   name: string;
   category: string;
   description: string;
-  colors: string[];
-  fontIds: string[];
-  sectionIds: string[];
-  assetUrls: string[];
-  downloadableFileUrl: string;
-  createdAt: Timestamp; 
+  colors: {
+    primary: string;
+    secondary: string;
+  };
+  fonts: string[];
+  pages: Page[];
+  assetUrls?: string[];
+  downloadableFileUrl?: string;
+  createdAt: Timestamp;
   updatedAt: Timestamp;
+};
+
+export type Font = {
+    id: string;
+    creatorId: string;
+    name: string;
+    url: string;
 };

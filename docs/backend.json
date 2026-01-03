@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ResumeTemplate",
       "type": "object",
-      "description": "Represents a resume template with its metadata, layout, and associated assets.",
+      "description": "Represents a multi-page resume template with its metadata, layout, and associated assets.",
       "properties": {
         "id": {
           "type": "string",
@@ -28,32 +28,29 @@
           "description": "Description of the resume template."
         },
         "colors": {
-          "type": "array",
-          "description": "Colors used in the resume template, represented as hex codes.",
-          "items": {
-            "type": "string"
+          "type": "object",
+          "description": "Colors used in the resume template.",
+          "properties": {
+            "primary": { "type": "string" },
+            "secondary": { "type": "string" }
           }
         },
-        "fontIds": {
+        "fonts": {
           "type": "array",
-          "description": "References to Font entities. (Relationship: ResumeTemplate 1:N Font)",
-          "items": {
-            "type": "string"
-          }
+          "description": "Names of fonts used in the template (e.g., 'Roboto', 'Open Sans').",
+          "items": { "type": "string" }
         },
-        "sectionIds": {
+        "pages": {
           "type": "array",
-          "description": "An ordered list of Section entity IDs that define the layout.",
+          "description": "An ordered list of Page entities that define the template's structure.",
           "items": {
-            "type": "string"
+            "$ref": "#/backend/entities/Page"
           }
         },
         "assetUrls": {
           "type": "array",
           "description": "URLs to assets (images, icons, etc.) stored in Firebase Storage.",
-          "items": {
-            "type": "string"
-          }
+          "items": { "type": "string" }
         },
         "downloadableFileUrl": {
           "type": "string",
@@ -77,64 +74,88 @@
         "category",
         "description",
         "colors",
-        "fontIds",
-        "sectionIds",
-        "assetUrls",
-        "downloadableFileUrl",
+        "fonts",
+        "pages",
         "createdAt",
         "updatedAt"
       ]
+    },
+    "Page": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Page",
+      "type": "object",
+      "description": "Represents a single page within a resume template.",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "description": "Unique identifier for the page."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title for the page (e.g., Page 1, Cover Letter)."
+        },
+        "order": {
+            "type": "number",
+            "description": "The position of the page in the template."
+        },
+        "layout": {
+          "type": "string",
+          "description": "Page layout type: single-column, two-column, grid."
+        },
+        "sections": {
+          "type": "array",
+          "description": "An ordered list of Section entities within this page.",
+          "items": {
+            "$ref": "#/backend/entities/Section"
+          }
+        }
+      },
+      "required": ["pageId", "title", "order", "layout", "sections"]
     },
     "Section": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Section",
       "type": "object",
-      "description": "Represents a section within a resume template (e.g., Personal Information, Education, Experience).",
+      "description": "Represents a section within a resume page (e.g., Personal Information, Education, Experience).",
       "properties": {
-        "id": {
+        "sectionId": {
           "type": "string",
           "description": "Unique identifier for the section."
         },
-        "creatorId": {
-          "type": "string",
-          "description": "The UID of the user who created this section."
+        "pageId": {
+            "type": "string",
+            "description": "Reference to the page this section belongs to."
         },
         "title": {
           "type": "string",
           "description": "Title of the section (displayed on the resume)."
         },
-        "fieldNames": {
+        "fields": {
           "type": "array",
           "description": "Array of input field names for this section.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "position": {
-          "type": "string",
-          "description": "Position of the section on the resume (top, middle, bottom)."
+          "items": { "type": "string" }
         },
         "style": {
-          "type": "string",
-          "description": "CSS style properties to apply to the section."
+          "type": "object",
+          "description": "CSS-like style properties to apply to the section.",
+           "properties": {
+               "fontSize": { "type": "number" },
+               "fontFamily": { "type": "string" },
+               "color": { "type": "string" },
+               "bold": { "type": "boolean" },
+               "italic": { "type": "boolean" }
+           }
         },
         "layout": {
           "type": "string",
-          "description": "Layout of the section (columns, grid, width ratio)."
+          "description": "Layout of the section (single-column, two-column, grid)."
         },
         "visibility": {
           "type": "boolean",
           "description": "Indicates whether the section is visible by default."
         }
       },
-      "required": [
-        "id",
-        "creatorId",
-        "title",
-        "fieldNames",
-        "position",
-        "style"
-      ]
+      "required": [ "sectionId", "pageId", "title", "fields", "style", "layout" ]
     },
     "Font": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -182,27 +203,11 @@
           "schema": {
             "$ref": "#/backend/entities/ResumeTemplate"
           },
-          "description": "Stores resume templates, including metadata, layout, and asset URLs. Includes denormalized 'sectionIds' and 'fontIds' arrays for authorization independence.",
+          "description": "Stores resume templates. Data is denormalized to include pages and sections directly within the template document for authorization independence and simpler queries.",
           "params": [
             {
               "name": "resumeTemplateId",
               "description": "Unique identifier for the resume template."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/sections/{sectionId}",
-        "definition": {
-          "entityName": "Section",
-          "schema": {
-            "$ref": "#/backend/entities/Section"
-          },
-          "description": "Stores section definitions for resume templates (e.g., Personal Information, Education).",
-          "params": [
-            {
-              "name": "sectionId",
-              "description": "Unique identifier for the section."
             }
           ]
         }
@@ -224,6 +229,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to manage resume templates, sections, and fonts effectively while prioritizing authorization independence. It segregates data into collections based on entity type: `resumeTemplates`, `sections`, and `fonts`. Each collection contains documents representing individual entities. Relationships between `ResumeTemplate` and its associated `Section` and `Font` entities are managed by storing arrays of references (IDs) within the `ResumeTemplate` document itself (`sectionIds` and `fontIds`). This denormalization avoids the need for complex `get()` calls in security rules, thus ensuring authorization independence. To create collaborative templates, a `members` map with roles can be added to the `ResumeTemplate` entity, if required. For securing list operations (QAPs), each collection (`resumeTemplates`, `sections`, and `fonts`) maintains a homogeneous security posture, meaning all documents within a collection share the same security requirements. The structure also facilitates explicit state modeling and data clarity through standardized naming conventions and explicit fields."
+    "reasoning": "The Firestore structure is designed for multi-page resume templates. The core collection is `resumeTemplates`. To ensure data integrity and simplify security rules, the `pages` and their nested `sections` are stored directly inside each `resumeTemplate` document. This denormalization avoids complex `get()` calls in security rules, ensuring authorization independence. The separate `fonts` collection allows for font reuse across different templates. This design facilitates creating, managing, and securing complex, multi-page templates efficiently."
   }
 }

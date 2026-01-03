@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -50,16 +51,42 @@ function NewTemplatePage() {
 
     const templatesRef = collection(firestore, 'resumeTemplates');
     
-    // As per your plan, some fields are arrays or generated.
-    // We will use placeholders for now.
+    // Create a default multi-page structure
     const newTemplateData = {
       ...values,
       creatorId: user.uid,
-      colors: ['#2E3192', '#FFFFFF'], // Default colors
-      fontIds: [], // To be implemented
-      sectionIds: [], // To be implemented
-      assetUrls: [], // To be implemented
-      downloadableFileUrl: '', // To be implemented
+      colors: { primary: '#0047AB', secondary: '#ffffff' },
+      fonts: ['Roboto', 'Open Sans'],
+      pages: [
+        {
+          pageId: 'page1',
+          title: 'Page 1',
+          order: 1,
+          layout: 'single-column',
+          sections: [
+            {
+              sectionId: 'personalInfo',
+              pageId: 'page1',
+              title: 'Personal Information',
+              fields: ['Full Name', 'Email', 'Phone', 'Address'],
+              style: { fontSize: 16, fontFamily: 'Roboto', color: '#000000' },
+              layout: 'single-column',
+              visibility: true,
+            },
+            {
+              sectionId: 'education',
+              pageId: 'page1',
+              title: 'Education',
+              fields: ['Degree', 'University', 'Year', 'Grade'],
+              style: { fontSize: 14, fontFamily: 'Roboto', color: '#333333' },
+              layout: 'single-column',
+              visibility: true,
+            },
+          ],
+        },
+      ],
+      assetUrls: [],
+      downloadableFileUrl: '',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };

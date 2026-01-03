@@ -13,23 +13,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to resume templates. Templates are public for anyone to read,
-     * but can only be created by signed-in users and modified or deleted by their original author.
+     * @description Controls access to resume templates. Templates can be read by anyone
+     * but only created, updated, or deleted by their original author.
+     * The nested 'pages' and 'sections' data is protected by the rule on the parent template.
      * @path /resumeTemplates/{resumeTemplateId}
      */
     match /resumeTemplates/{resumeTemplateId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
-      allow update: if isOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;
-      allow delete: if isOwner(resource.data.creatorId);
-    }
-
-    /**
-     * @description Controls access to template sections. Sections are public for anyone to read,
-     * but can only be created by signed-in users and modified or deleted by their original author.
-     * @path /sections/{sectionId}
-     */
-    match /sections/{sectionId} {
       allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.creatorId == request.auth.uid;
       allow update: if isOwner(resource.data.creatorId) && request.resource.data.creatorId == resource.data.creatorId;
