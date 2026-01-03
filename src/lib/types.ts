@@ -1,0 +1,42 @@
+import { z } from 'zod';
+
+export const personalInfoSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  email: z.string().email('Invalid email address'),
+  phone: z.string(),
+  address: z.string(),
+  summary: z.string(),
+});
+
+export const experienceSchema = z.object({
+  id: z.string(),
+  jobTitle: z.string().min(1, 'Job title is required'),
+  company: z.string().min(1, 'Company is required'),
+  startDate: z.string(),
+  endDate: z.string(),
+  description: z.string(),
+});
+
+export const educationSchema = z.object({
+  id: z.string(),
+  institution: z.string().min(1, 'Institution is required'),
+  degree: z.string().min(1, 'Degree is required'),
+  graduationDate: z.string(),
+});
+
+export const skillsSchema = z.object({
+  content: z.string(),
+});
+
+export const resumeSchema = z.object({
+  personalInfo: personalInfoSchema,
+  experience: z.array(experienceSchema),
+  education: z.array(educationSchema),
+  skills: skillsSchema,
+});
+
+export type ResumeData = z.infer<typeof resumeSchema>;
+export type PersonalInfo = z.infer<typeof personalInfoSchema>;
+export type Experience = z.infer<typeof experienceSchema>;
+export type Education = z.infer<typeof educationSchema>;
+export type Skills = z.infer<typeof skillsSchema>;
