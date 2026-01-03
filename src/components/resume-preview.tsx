@@ -225,17 +225,6 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     </p>}
                   </div>
                 </section>
-
-                {skills.content && <section id="skills" className="mb-8">
-                    <h2 className="text-lg font-bold uppercase tracking-wider mb-4">Skills</h2>
-                    <ul className="list-disc list-inside text-sm space-y-1">
-                    {skills.content.split(',').map((skill, index) => skill.trim() && (
-                        <li key={index}>
-                            {skill.trim()}
-                        </li>
-                    ))}
-                    </ul>
-                </section>}
               </div>
             </aside>
           </div>
@@ -274,7 +263,16 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                 {/* Page 2: Right Column (Sidebar) */}
                  <aside style={{ width: '35%'}} className="bg-slate-800 p-8 h-full overflow-hidden box-border">
                     <div className="flex flex-col h-full">
-                       {/* This sidebar is on page 2. Add content here if needed. */}
+                       {skills.content && <section id="skills" className="mb-8">
+                            <h2 className="text-lg font-bold uppercase tracking-wider mb-4 text-white">Skills</h2>
+                            <ul className="list-disc list-inside text-sm space-y-1 text-white">
+                            {skills.content.split(',').map((skill, index) => skill.trim() && (
+                                <li key={index}>
+                                    {skill.trim()}
+                                </li>
+                            ))}
+                            </ul>
+                        </section>}
                     </div>
                  </aside>
             </div>
@@ -319,6 +317,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                         <div className="flex justify-between items-baseline">
                         <h3 className={t.jobTitle}>{edu.institution || "Institution"}</h3>
                         <p className={t.date}>{edu.graduationDate}</p>
+
                         </div>
                         <p className={t.company}>{edu.degree || "Degree"}</p>
                     </div>
@@ -377,4 +376,4 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   );
 }
 
-
+    
