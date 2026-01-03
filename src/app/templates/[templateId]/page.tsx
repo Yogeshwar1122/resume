@@ -298,8 +298,8 @@ function TemplateDetailPage() {
                                                                     <FormLabel>Fields</FormLabel>
                                                                     <FormControl>
                                                                         <Textarea 
-                                                                            value={field.value.join('\n')}
-                                                                            onChange={(e) => field.onChange(e.target.value.split('\n'))}
+                                                                            value={field.value.join('\\n')}
+                                                                            onChange={(e) => field.onChange(e.target.value.split('\\n'))}
                                                                             placeholder="One field per line"
                                                                         />
                                                                     </FormControl>
