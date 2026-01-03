@@ -177,6 +177,55 @@ function TemplateDetailPage() {
         }
     };
 
+    const handleAddPage = async () => {
+        if (!templateRef || !template || template.pages.length >= 4) return;
+        const newPageNumber = template.pages.length + 1;
+        const newPage: Page = {
+            pageId: `page_${Date.now()}`,
+            title: `Page ${newPageNumber}`,
+            order: newPageNumber,
+            layout: 'single-column',
+            sections: [],
+        };
+
+        try {
+            await updateDoc(templateRef, {
+                pages: arrayUnion(newPage)
+            });
+            toast({ title: "Page Added" });
+        } catch (e: any) {
+            toast({ variant: "destructive", title: "Error adding page", description: e.message });
+        }
+    };
+
+    const handleRemovePage = async (pageToRemove: Page) => {
+        if (!templateRef || !template || template.pages.length <= 1) return;
+
+        // Find all sections that belong to the page being removed
+        const sectionsToRemove = template.sections.filter(s => s.pageId === pageToRemove.pageId);
+
+        try {
+            // Use a transaction or batch write if this gets more complex,
+            // but for now sequential updates are fine.
+
+            // 1. Remove the sections from the master `sections` array
+            if (sectionsToRemove.length > 0) {
+                 await updateDoc(templateRef, {
+                    sections: arrayRemove(...sectionsToRemove)
+                });
+            }
+
+            // 2. Remove the page from the `pages` array
+            await updateDoc(templateRef, {
+                pages: arrayRemove(pageToRemove)
+            });
+
+            toast({ title: "Page Removed" });
+        } catch (e: any) {
+            toast({ variant: "destructive", title: "Error removing page", description: e.message });
+        }
+    };
+
 
     return (
         <div className="container mx-auto p-8">
@@ -264,12 +313,32 @@ function TemplateDetailPage() {
                     </header>
 
                     <div className="space-y-8">
-                        <h2 className="text-2xl font-semibold border-b pb-2">Pages &amp; Sections</h2>
+                        <div className="flex justify-between items-center border-b pb-2">
+                            <h2 className="text-2xl font-semibold">Pages &amp; Sections</h2>
+                            {isEditMode && isOwner && (
+                                <Button type="button" variant="outline" onClick={handleAddPage} disabled={template.pages.length >= 4}>
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Add Page
+                                </Button>
+                            )}
+                        </div>
+
                         {form.getValues('pages').sort((a, b) => a.order - b.order).map((page: Page) => (
                             <Card key={page.pageId}>
-                                <CardHeader>
-                                    <CardTitle>{page.title}</CardTitle>
-                                    <CardDescription>Layout: {page.layout}</CardDescription>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <div>
+                                        <CardTitle>{page.title}</CardTitle>
+                                        <CardDescription>Layout: {page.layout}</CardDescription>
+                                    </div>
+                                     {isEditMode && isOwner && (
+                                        <Button 
+                                            type="button" 
+                                            variant="destructive"
+                                            onClick={() => handleRemovePage(page)}
+                                            disabled={template.pages.length <= 1}
+                                        >
+                                            <Trash2 className="mr-2 h-4 w-4" /> Remove Page
+                                        </Button>
+                                    )}
                                 </CardHeader>
                                 <CardContent className="grid gap-4 md:grid-cols-2">
                                     {page.sections.map(sectionId => {
@@ -361,5 +430,3 @@ export default function TemplateDetail() {
         </FirebaseClientProvider>
     );
 }
-
-    
