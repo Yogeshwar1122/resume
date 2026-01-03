@@ -1,3 +1,4 @@
+
 import type { ResumeData, Template } from '@/lib/types';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -109,9 +110,48 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
       header: "", headerName: "", contactInfo: "", sectionTitle: "", sectionContent: "",
       jobTitle: "", company: "", date: "", descriptionList: "", skillTag: "",
     },
+    'creative-pink': {
+      container: "bg-pink-50 text-pink-900 shadow-lg",
+      header: "text-center p-8",
+      headerName: "text-5xl font-bold font-headline text-pink-700",
+      contactInfo: "flex justify-center items-center gap-x-6 gap-y-2 mt-4 text-sm text-pink-600 flex-wrap",
+      sectionTitle: "text-xl font-bold text-pink-700 border-b-2 border-pink-200 pb-2 mb-4 font-headline",
+      sectionContent: "text-pink-800 leading-relaxed text-sm",
+      jobTitle: "text-base font-semibold",
+      company: "text-sm font-medium text-pink-700",
+      date: "text-xs text-pink-500",
+      descriptionList: "mt-2 list-disc list-inside text-pink-600 space-y-1 text-sm",
+      skillTag: "bg-pink-200 text-pink-800 rounded-full px-3 py-1 text-xs",
+    },
+    'tech-slate': {
+      container: "bg-slate-900 text-slate-100 font-mono",
+      header: "text-left border-b-2 border-slate-700 pb-6 mb-6",
+      headerName: "text-4xl font-bold text-cyan-400 font-headline",
+      contactInfo: "flex items-center gap-x-6 gap-y-2 mt-4 text-sm text-slate-400 flex-wrap",
+      sectionTitle: "text-lg font-semibold text-cyan-400 mb-3",
+      sectionContent: "text-slate-300 leading-relaxed text-sm",
+      jobTitle: "text-base font-semibold text-white",
+      company: "text-sm font-medium text-slate-300",
+      date: "text-xs text-slate-500",
+      descriptionList: "mt-2 list-disc list-inside text-slate-400 space-y-1 text-sm",
+      skillTag: "bg-slate-700 text-cyan-300 rounded-md px-3 py-1 text-xs",
+    },
+    'academic-gray': {
+      container: "bg-white text-gray-800 border border-gray-300",
+      header: "text-center border-b border-gray-300 pb-4 mb-6",
+      headerName: "text-4xl font-serif font-medium text-gray-800",
+      contactInfo: "flex justify-center items-center gap-x-6 gap-y-2 mt-3 text-sm text-gray-600 flex-wrap",
+      sectionTitle: "text-base font-semibold uppercase tracking-wider border-b border-gray-300 pb-1 mb-3",
+      sectionContent: "text-gray-700 leading-relaxed text-sm",
+      jobTitle: "text-base font-medium",
+      company: "text-sm text-gray-700",
+      date: "text-xs text-gray-500",
+      descriptionList: "mt-2 list-disc list-inside text-gray-600 space-y-1 text-sm",
+      skillTag: "bg-gray-100 text-gray-800 border border-gray-300 rounded-sm px-2 py-0.5 text-xs",
+    },
   };
 
-  const t = templates[template] || templates.classic;
+  const t = templates[template as keyof typeof templates] || templates.classic;
 
   if (template === 'corporate-blue') {
     return (

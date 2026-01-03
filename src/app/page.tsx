@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -12,7 +13,7 @@ import { FirebaseClientProvider } from '@/firebase';
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
   const [isClient, setIsClient] = useState(false);
-  const [template, setTemplate] = useState<Template>('classic');
+  const [template, setTemplate] = useState<Template>('corporate-blue');
 
   useEffect(() => {
     setIsClient(true);

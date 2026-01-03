@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Download, Check, PlusCircle, LogOut } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import type { ResumeTemplate } from '@/lib/types';
+import type { ResumeTemplate, Template } from '@/lib/types';
 import { useCollection, useFirestore, useMemoFirebase, useUser, useAuth } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
@@ -14,9 +14,23 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 interface AppHeaderProps {
-  template: string;
-  onTemplateChange: (templateId: string) => void;
+  template: Template;
+  onTemplateChange: (template: Template) => void;
 }
+
+const staticTemplates: { id: Template, name: string, category: string, colors: { primary: string } }[] = [
+  { id: 'classic', name: 'Classic', category: 'Traditional', colors: { primary: '#2E3192' } },
+  { id: 'modern', name: 'Modern', category: 'Professional', colors: { primary: '#2E3192' } },
+  { id: 'minimalist', name: 'Minimalist', category: 'Simple', colors: { primary: '#374151' } },
+  { id: 'bold', name: 'Bold', category: 'Strong', colors: { primary: '#111827' } },
+  { id: 'elegant', name: 'Elegant', category: 'Formal', colors: { primary: '#4B5563' } },
+  { id: 'corporate-blue', name: 'Corporate Blue', category: 'Corporate', colors: { primary: '#1E40AF' } },
+  { id: 'deep-purple', name: 'Deep Purple', category: 'Creative', colors: { primary: '#5B21B6' } },
+  { id: 'forest-green', name: 'Forest Green', category: 'Natural', colors: { primary: '#166534' } },
+  { id: 'creative-pink', name: 'Creative Pink', category: 'Creative', colors: { primary: '#BE185D' } },
+  { id: 'tech-slate', name: 'Tech Slate', category: 'Tech', colors: { primary: '#475569' } },
+  { id: 'academic-gray', name: 'Academic Gray', category: 'Academic', colors: { primary: '#4B5563' } },
+];
 
 export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
   const firestore = useFirestore();
@@ -28,7 +42,12 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
     return collection(firestore, 'resumeTemplates');
   }, [firestore]);
 
-  const { data: templates, isLoading } = useCollection<ResumeTemplate>(templatesQuery);
+  const { data: firestoreTemplates, isLoading } = useCollection<ResumeTemplate>(templatesQuery);
+
+  const allTemplates = [
+      ...staticTemplates,
+      ...(firestoreTemplates || [])
+  ];
 
   const handlePrint = () => {
     window.print();
@@ -40,7 +59,7 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
     }
   };
 
-  const selectedTemplate = templates?.find((t) => t.id === template);
+  const selectedTemplate = allTemplates.find((t) => t.id === template);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-sm border-b print:hidden">
@@ -74,13 +93,13 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
                       )}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="p-2">
+                  <PopoverContent className="p-2 w-80 max-h-96 overflow-y-auto">
                     <div className="grid grid-cols-2 gap-2">
                       {isLoading && <p>Loading templates...</p>}
-                      {!isLoading && templates?.length === 0 && (
+                      {!isLoading && allTemplates.length === 0 && (
                         <p className="col-span-2 text-sm text-center text-muted-foreground p-4">No templates found. <br/><Link href="/templates/new" className="text-primary underline">Create one!</Link></p>
                       )}
-                      {templates?.map((t) => (
+                      {allTemplates.map((t) => (
                         <button
                           key={t.id}
                           className={cn(
@@ -90,7 +109,7 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
                           onClick={() => onTemplateChange(t.id)}
                         >
                           <div className="w-full h-12 bg-muted rounded-md mb-2 overflow-hidden">
-                            {t.assetUrls?.[0] ? (
+                             { 'assetUrls' in t && t.assetUrls?.[0] ? (
                                <Image src={t.assetUrls[0]} alt={t.name} width={150} height={48} className="object-cover w-full h-full" />
                             ) : (
                               <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground/50 text-xs">No Image</div>

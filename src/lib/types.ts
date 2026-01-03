@@ -53,7 +53,7 @@ export type Education = z.infer<typeof educationSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
 
-export type Template = string;
+export type Template = 'classic' | 'modern' | 'minimalist' | 'bold' | 'elegant' | 'corporate-blue' | 'deep-purple' | 'forest-green' | string;
 
 
 // From backend.json - Multi-page structure
