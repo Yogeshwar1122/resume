@@ -100,11 +100,16 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
   // This is where content is distributed to the pages.
   pages[0].summary = true;
-  pages[0].experience = experience.slice(0, 1);
-  pages[1].experience = experience.slice(1);
+  // --- CODE LOCATION START ---
+  pages[0].experience = experience.slice(0, 1); // First experience item on page 1
+  pages[1].experience = experience.slice(1);   // The rest of experience on page 2
+  // --- CODE LOCATION END ---
+  
+  // Assign other sections to page 2 (or flow them logically if needed)
   pages[1].education = education;
   pages[1].projects = projects;
   pages[1].skills = true;
+  
 
 
   // Filter out empty pages for rendering, but always render at least one.
@@ -147,6 +152,8 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   const renderSkills = (skillsItems: string[], isSidebar: boolean) => {
     if(isSidebar) {
         const corpT = templates['corporate-blue'];
+        if (!skillsItems || skillsItems.length === 0) return null;
+        
         const midpoint = Math.ceil(skillsItems.length / 2);
         const col1 = skillsItems.slice(0, midpoint);
         const col2 = skillsItems.slice(midpoint);
