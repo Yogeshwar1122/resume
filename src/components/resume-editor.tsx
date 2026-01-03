@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useTransition } from 'react';
@@ -32,6 +33,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
   const { fields: experienceFields, append: appendExperience, remove: removeExperience } = useFieldArray({
     control: form.control,
     name: 'experience',
+    keyName: 'key',
   });
 
   const { fields: educationFields, append: appendEducation, remove: removeEducation } = useFieldArray({
@@ -42,6 +44,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
   const { fields: projectFields, append: appendProject, remove: removeProject } = useFieldArray({
     control: form.control,
     name: 'projects',
+    keyName: 'key',
   });
   
   useEffect(() => {
@@ -140,7 +143,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
             <AccordionTrigger className="text-xl font-bold font-headline">Work Experience</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
                 {experienceFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg relative space-y-4 bg-card">
+                    <div key={field.key} className="p-4 border rounded-lg relative space-y-4 bg-card">
                         <FormField name={`experience.${index}.jobTitle`} control={form.control} render={({ field }) => (
                             <FormItem><FormLabel>Job Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )} />
@@ -212,7 +215,7 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
             <AccordionTrigger className="text-xl font-bold font-headline">Projects</AccordionTrigger>
             <AccordionContent className="space-y-6 pt-4">
                 {projectFields.map((field, index) => (
-                    <div key={field.id} className="p-4 border rounded-lg relative space-y-4 bg-card">
+                    <div key={field.key} className="p-4 border rounded-lg relative space-y-4 bg-card">
                         <FormField name={`projects.${index}.name`} control={form.control} render={({ field }) => (
                             <FormItem><FormLabel>Project Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )} />

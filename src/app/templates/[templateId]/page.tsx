@@ -151,13 +151,13 @@ function TemplateDetailPage() {
 
     const handleRemoveSection = async (page: Page, sectionId: string) => {
         if (!templateRef || !template) return;
-
+    
         const sectionToRemove = template.sections.find(s => s.sectionId === sectionId);
         if (!sectionToRemove) return;
-
+    
         const pageIndex = template.pages.findIndex(p => p.pageId === page.pageId);
         if (pageIndex === -1) return;
-
+    
         const updatedPages = [...template.pages];
         updatedPages[pageIndex] = {
             ...updatedPages[pageIndex],
@@ -165,10 +165,16 @@ function TemplateDetailPage() {
         };
         
         try {
-             await updateDoc(templateRef, {
-                sections: arrayRemove(sectionToRemove),
+            // First, update the pages array to remove the reference
+            await updateDoc(templateRef, {
                 pages: updatedPages
             });
+    
+            // Then, remove the section object from the master sections list
+            await updateDoc(templateRef, {
+                sections: arrayRemove(sectionToRemove)
+            });
+    
             toast({ title: "Section Removed" });
         } catch(e: any) {
             toast({ variant: "destructive", title: "Error", description: e.message });
@@ -356,5 +362,3 @@ export default function TemplateDetail() {
         </FirebaseClientProvider>
     );
 }
-
-    
