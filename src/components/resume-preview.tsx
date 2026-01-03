@@ -77,7 +77,7 @@ const templates = {
       date: "text-xs text-slate-500",
       descriptionList: "mt-1 list-disc list-inside text-sm text-slate-600 space-y-1",
       contactLink: "flex items-start gap-3 hover:opacity-80 transition-opacity",
-      skillList: "list-disc list-inside text-sm space-y-1 text-white",
+      skillList: "text-sm list-inside list-disc space-y-1 text-white",
     },
 };
 
@@ -99,20 +99,15 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   }));
 
   // Simple content distribution logic
-  // Page 1
   pages[0].summary = true;
-  pages[0].experience = experience.slice(0, 1);
+  pages[0].experience = experience.slice(0, 2);
   
-  // Page 2
-  pages[1].experience = experience.slice(1, 4);
-  pages[1].education = education.slice(0,1);
+  pages[1].experience = experience.slice(2);
+  pages[1].education = education;
+  pages[1].projects = projects.slice(0, 1);
 
-  // Page 3
-  pages[2].experience = experience.slice(4);
-  pages[2].education = education.slice(1);
-  pages[2].projects = projects;
+  pages[2].projects = projects.slice(1);
 
-  // Page 1 gets skills in sidebar for corporate, otherwise on its own page
   if (template === 'corporate-blue') {
       pages[0].skills = true;
   } else {
@@ -161,10 +156,19 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     const skillsArray = skillsContent.split(/, ?|\n/).map(s => s.trim()).filter(Boolean);
     if(isSidebar) {
         const corpT = templates['corporate-blue'];
+        const midpoint = Math.ceil(skillsArray.length / 2);
+        const col1 = skillsArray.slice(0, midpoint);
+        const col2 = skillsArray.slice(midpoint);
+
         return (
-            <ul className={corpT.skillList}>
-                {skillsArray.map((skill, i) => <li key={i}>{skill}</li>)}
-            </ul>
+             <div className="grid grid-cols-2 gap-x-4">
+                <ul className={corpT.skillList}>
+                    {col1.map((skill, i) => <li key={`col1-${i}`}>{skill}</li>)}
+                </ul>
+                <ul className={corpT.skillList}>
+                    {col2.map((skill, i) => <li key={`col2-${i}`}>{skill}</li>)}
+                </ul>
+            </div>
         );
     }
     return (
@@ -233,7 +237,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                                     <Phone className="w-4 h-4 shrink-0 mt-1" /> <span className="whitespace-nowrap">{personalInfo.phone}</span>
                                 </a>}
                                 {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
-                                    <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
+                                    <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span className="break-words">{personalInfo.address}</span>
                                 </p>}
                             </div>
                         </section>
@@ -296,3 +300,4 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
+
