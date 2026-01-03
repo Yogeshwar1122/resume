@@ -50,4 +50,23 @@ export type Experience = z.infer<typeof experienceSchema>;
 export type Education = z.infer<typeof educationSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
+
+// Deprecated, will be removed
 export type Template = 'classic' | 'modern' | 'minimalist' | 'bold' | 'elegant' | 'deep-purple' | 'forest-green' | 'corporate-blue';
+
+
+// From backend.json
+export type ResumeTemplate = {
+  id: string;
+  creatorId: string;
+  name: string;
+  category: string;
+  description: string;
+  colors: string[];
+  fontIds: string[];
+  sectionIds: string[];
+  assetUrls: string[];
+  downloadableFileUrl: string;
+  createdAt: string; 
+  updatedAt: string;
+};

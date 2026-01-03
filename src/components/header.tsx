@@ -1,23 +1,38 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Download } from 'lucide-react';
+import { Download, Check } from 'lucide-react';
 import { Logo } from '@/components/icons';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { Template } from '@/lib/types';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import type { ResumeTemplate } from '@/lib/types';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
+import Image from 'next/image';
 
 interface AppHeaderProps {
-    template: Template;
-    onTemplateChange: (template: Template) => void;
+  template: string;
+  onTemplateChange: (templateId: string) => void;
 }
 
 export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
+  const firestore = useFirestore();
+
+  const templatesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'resumeTemplates');
+  }, [firestore]);
+
+  const { data: templates, isLoading } = useCollection<ResumeTemplate>(templatesQuery);
+
   const handlePrint = () => {
     window.print();
   };
 
+  const selectedTemplate = templates?.find((t) => t.id === template);
+
   return (
-    <header className="sticky top-0 z-10 w-full bg-background/80 backdrop-blur-sm border-b print:hidden">
+    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-sm border-b print:hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-3">
@@ -27,21 +42,49 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
             </h1>
           </div>
           <div className="flex items-center gap-4">
-            <Select value={template} onValueChange={(value) => onTemplateChange(value as Template)}>
-                <SelectTrigger className="w-[140px]">
-                    <SelectValue placeholder="Template" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="classic">Classic</SelectItem>
-                    <SelectItem value="modern">Modern</SelectItem>
-                    <SelectItem value="minimalist">Minimalist</SelectItem>
-                    <SelectItem value="bold">Bold</SelectItem>
-                    <SelectItem value="elegant">Elegant</SelectItem>
-                    <SelectItem value="deep-purple">Deep Purple</SelectItem>
-                    <SelectItem value="forest-green">Forest Green</SelectItem>
-                    <SelectItem value="corporate-blue">Corporate Blue</SelectItem>
-                </SelectContent>
-            </Select>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="w-[180px] justify-start">
+                  {selectedTemplate ? (
+                    <>
+                      <div className="w-6 h-4 rounded-sm mr-2" style={{ backgroundColor: selectedTemplate.colors[0] || '#000' }}></div>
+                      <span>{selectedTemplate.name}</span>
+                    </>
+                  ) : (
+                    'Select Template'
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="p-2">
+                <div className="grid grid-cols-2 gap-2">
+                  {isLoading && <p>Loading templates...</p>}
+                  {templates?.map((t) => (
+                    <button
+                      key={t.id}
+                      className={cn(
+                        'rounded-md p-2 text-left relative transition-all hover:bg-accent',
+                        template === t.id && 'ring-2 ring-primary ring-offset-2'
+                      )}
+                      onClick={() => onTemplateChange(t.id)}
+                    >
+                      <div className="w-full h-12 bg-muted rounded-md mb-2 overflow-hidden">
+                        {t.assetUrls?.[0] && (
+                           <Image src={t.assetUrls[0]} alt={t.name} width={150} height={48} className="object-cover w-full h-full" />
+                        )}
+                      </div>
+                      <p className="text-sm font-medium">{t.name}</p>
+                      <p className="text-xs text-muted-foreground">{t.category}</p>
+                      {template === t.id && (
+                        <div className="absolute top-3 right-3 bg-primary text-primary-foreground rounded-full h-5 w-5 flex items-center justify-center">
+                          <Check className="w-3 h-3" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+
             <Button variant="default" onClick={handlePrint}>
               <Download className="mr-2 h-4 w-4" />
               Export PDF

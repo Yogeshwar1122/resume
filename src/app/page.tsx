@@ -7,6 +7,7 @@ import { ResumePreview } from '@/components/resume-preview';
 import { initialResumeData } from '@/lib/initial-data';
 import type { ResumeData, Template } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FirebaseClientProvider } from '@/firebase';
 
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
@@ -52,21 +53,23 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <AppHeader template={template} onTemplateChange={setTemplate} />
-      <div className="grid md:grid-cols-2 flex-1 overflow-hidden">
-        <aside className="overflow-y-auto p-8 print:hidden">
-          <div className="mx-auto max-w-4xl">
-            <h2 className="text-3xl font-bold mb-6 text-primary font-headline">Edit Resume</h2>
-            <ResumeEditor value={resumeData} onChange={setResumeData} />
-          </div>
-        </aside>
-        <main className="bg-muted/50 overflow-y-auto p-8 print:!bg-white print:p-0 print:overflow-visible">
+    <FirebaseClientProvider>
+      <div className="min-h-screen bg-background text-foreground flex flex-col">
+        <AppHeader template={template} onTemplateChange={setTemplate} />
+        <div className="grid md:grid-cols-2 flex-1 overflow-hidden">
+          <aside className="overflow-y-auto p-8 print:hidden">
             <div className="mx-auto max-w-4xl">
-              <ResumePreview data={resumeData} template={template} />
+              <h2 className="text-3xl font-bold mb-6 text-primary font-headline">Edit Resume</h2>
+              <ResumeEditor value={resumeData} onChange={setResumeData} />
             </div>
-        </main>
+          </aside>
+          <main className="bg-muted/50 overflow-y-auto p-8 print:!bg-white print:p-0 print:overflow-visible">
+              <div className="mx-auto max-w-4xl">
+                <ResumePreview data={resumeData} template={template} />
+              </div>
+          </main>
+        </div>
       </div>
-    </div>
+    </FirebaseClientProvider>
   );
 }
