@@ -190,28 +190,29 @@ function NewTemplatePage() {
         <h1 className="text-3xl font-bold mb-2">Create New Template</h1>
         <p className="text-muted-foreground mb-6">Start by describing your template or fill out the details manually.</p>
         
-        <div className="space-y-4 mb-8 bg-card border rounded-lg p-6">
-            <h2 className="text-lg font-semibold">AI Assistant</h2>
-            <div className="space-y-2">
-                <Label htmlFor="ai-prompt">Template Idea</Label>
-                <div className="flex gap-2">
-                    <Input 
-                        id="ai-prompt"
-                        placeholder="e.g., 'A minimalist template for a graphic designer'" 
-                        value={aiPrompt}
-                        onChange={(e) => setAiPrompt(e.target.value)}
-                    />
-                    <Button type="button" onClick={handleAiGeneration} disabled={isAiLoading}>
-                        {isAiLoading ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                        Generate
-                    </Button>
-                </div>
-                 <FormDescription>Describe the template you want to create and the AI will fill in the details below.</FormDescription>
-            </div>
-        </div>
-
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            
+            <div className="space-y-4 mb-8 bg-card border rounded-lg p-6">
+                <h2 className="text-lg font-semibold">AI Assistant</h2>
+                <div className="space-y-2">
+                    <Label htmlFor="ai-prompt">Template Idea</Label>
+                    <div className="flex gap-2">
+                        <Input 
+                            id="ai-prompt"
+                            placeholder="e.g., 'A minimalist template for a graphic designer'" 
+                            value={aiPrompt}
+                            onChange={(e) => setAiPrompt(e.target.value)}
+                        />
+                        <Button type="button" onClick={handleAiGeneration} disabled={isAiLoading}>
+                            {isAiLoading ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            Generate
+                        </Button>
+                    </div>
+                    <FormDescription>Describe the template you want to create and the AI will fill in the details below.</FormDescription>
+                </div>
+            </div>
+
             <FormField
               control={form.control}
               name="name"
