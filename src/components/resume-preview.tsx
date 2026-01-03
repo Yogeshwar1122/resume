@@ -1,4 +1,3 @@
-
 import type { ResumeData, Template, Experience, Education, Project } from '@/lib/types';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,9 +20,9 @@ const Page = React.forwardRef<HTMLDivElement, PageProps>(({ children, className 
     boxSizing: 'border-box',
     width: '210mm',
     height: '297mm',
-    padding: '24mm 20mm', // Enforce margins
+    padding: '24mm 20mm',
     pageBreakAfter: 'always',
-    overflow: 'hidden', // CRITICAL: Prevents content from leaving the page box.
+    overflow: 'hidden',
   };
 
   return (
@@ -52,7 +51,7 @@ const templates = {
     },
     modern: {
       container: "bg-gray-50 text-gray-900",
-      header: "text-left bg-primary text-primary-foreground p-8 mb-8", // Removed negative margins
+      header: "text-left bg-primary text-primary-foreground p-8 mb-8",
       headerName: "text-4xl font-bold font-headline",
       contactInfo: "flex items-center gap-x-6 gap-y-2 mt-3 text-sm text-primary-foreground/90 flex-wrap",
       sectionTitle: "text-lg font-bold uppercase tracking-wider text-primary/80 border-b-2 border-primary/20 pb-1 mb-4 font-headline",
@@ -79,7 +78,6 @@ const templates = {
       contactLink: "flex items-center gap-3 hover:opacity-80 transition-opacity",
       skillList: "list-disc list-inside text-sm space-y-1 text-white",
     },
-    // Add other templates here...
 };
 
 type PageContent = {
@@ -93,8 +91,6 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   const { personalInfo, experience, education, projects, skills } = data;
   const t = templates[template as keyof typeof templates] || templates.classic;
 
-  // --- Simplified Content Distribution Logic ---
-  // A real implementation would need to measure element heights.
   const MAX_PAGES = 4;
   const pages: PageContent[] = Array.from({ length: MAX_PAGES }, () => ({
     experience: [], education: [], projects: [], skills: false,
@@ -102,20 +98,18 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
   // Page 1 gets first experience
   pages[0].experience = experience.slice(0, 1);
+  pages[0].education = education.slice(0,1);
   
   // Page 2 gets next 3 experiences
   pages[1].experience = experience.slice(1, 4);
+  pages[1].education = education.slice(1);
+  pages[1].projects = projects.slice(0, 2);
 
   // Page 3 gets remaining experiences
   if (experience.length > 4) {
       pages[2].experience = experience.slice(4);
   }
-
-  // Page 1 gets education
-  pages[0].education = education.slice(0, 2);
-
-  // Page 2 gets projects
-  pages[1].projects = projects.slice(0, 2);
+  pages[2].projects = projects.slice(2);
 
   // Page 1 gets skills
   pages[0].skills = true;
@@ -192,7 +186,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                      <>
                         <header className="flex items-center mb-8">
                             <Avatar className="h-24 w-24 mr-6">
-                                <AvatarImage src={personalInfo.avatarUrl || 'https://picsum.photos/seed/1/200/200'} alt={personalInfo.name} />
+                                <AvatarImage src={personalInfo.avatarUrl || `https://picsum.photos/seed/${personalInfo.name}/200/200`} alt={personalInfo.name} />
                                 <AvatarFallback>{personalInfo.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div>
@@ -226,12 +220,12 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     {pageIndex === 0 && (
                         <section id="contact" className="mb-8">
                             <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                            <div className="space-y-3 text-sm">
+                            <div className="space-y-3 text-sm break-words">
                                 {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
-                                    <Mail className="w-4 h-4" /> <span className="break-all">{personalInfo.email}</span>
+                                    <Mail className="w-4 h-4 shrink-0" /> <span>{personalInfo.email}</span>
                                 </a>}
                                 {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={corpT.contactLink}>
-                                    <Phone className="w-4 h-4" /> <span>{personalInfo.phone}</span>
+                                    <Phone className="w-4 h-4 shrink-0" /> <span className="whitespace-nowrap">{personalInfo.phone}</span>
                                 </a>}
                                 {personalInfo.address && <p className="flex items-start gap-3">
                                     <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
