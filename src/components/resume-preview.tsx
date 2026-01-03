@@ -1,4 +1,3 @@
-
 import type { ResumeData, Template, Experience, Education, Project } from '@/lib/types';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -20,7 +19,7 @@ const Page = React.forwardRef<HTMLDivElement, PageProps>(({ children, className 
   const pageStyles: React.CSSProperties = {
     boxSizing: 'border-box',
     width: '210mm',
-    height: '297mm',
+    minHeight: '297mm',
     padding: '24mm 20mm',
     pageBreakAfter: 'always',
     overflow: 'hidden',
@@ -94,11 +93,12 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   const t = templates[template as keyof typeof templates] || templates.classic;
 
   const MAX_PAGES = 4;
+  // This is the core page logic. It creates an array of page objects.
   const pages: PageContent[] = Array.from({ length: MAX_PAGES }, () => ({
     experience: [], education: [], projects: [], skills: false, summary: false
   }));
 
-  // Simple content distribution logic
+  // This is where content is distributed to the pages.
   pages[0].summary = true;
   pages[0].experience = experience.slice(0, 1);
   pages[1].experience = experience.slice(1);
@@ -220,9 +220,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     {pageIndex === 0 && (
                         <section id="contact" className="mb-8">
                             <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                            <div className="space-y-3 text-sm break-words">
+                            <div className="space-y-3 text-sm">
                                 {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
-                                    <Mail className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.email}</span>
+                                    <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
                                 </a>}
                                 {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={cn(corpT.contactLink, 'whitespace-nowrap')}>
                                     <Phone className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.phone}</span>
