@@ -7,10 +7,6 @@
       "type": "object",
       "description": "Represents a multi-page resume template with its metadata, layout, and associated assets.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the resume template."
-        },
         "creatorId": {
           "type": "string",
           "description": "The UID of the user who created this template."
@@ -44,14 +40,14 @@
           "type": "array",
           "description": "An ordered list of Page entities that define the template's structure.",
           "items": {
-            "$ref": "#/backend/entities/Page"
+            "$ref": "#/entities/Page"
           }
         },
         "sections": {
           "type": "array",
           "description": "A list of all Section entities available in the template.",
           "items": {
-             "$ref": "#/backend/entities/Section"
+             "$ref": "#/entities/Section"
           }
         },
         "assetUrls": {
@@ -75,7 +71,6 @@
         }
       },
       "required": [
-        "id",
         "creatorId",
         "name",
         "category",
@@ -171,10 +166,6 @@
       "type": "object",
       "description": "Represents a font used in resume templates.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the font."
-        },
         "creatorId": {
           "type": "string",
           "description": "The UID of the user who created this font."
@@ -189,7 +180,6 @@
         }
       },
       "required": [
-        "id",
         "creatorId",
         "name",
         "url"
@@ -203,40 +193,17 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/resumeTemplates/{resumeTemplateId}",
-        "definition": {
-          "entityName": "ResumeTemplate",
-          "schema": {
-            "$ref": "#/backend/entities/ResumeTemplate"
-          },
-          "description": "Stores resume templates. Data is denormalized to include pages and sections directly within the template document for authorization independence and simpler queries.",
-          "params": [
-            {
-              "name": "resumeTemplateId",
-              "description": "Unique identifier for the resume template."
-            }
-          ]
-        }
+    "resumeTemplates/{resumeTemplateId}": {
+      "schema": {
+        "$ref": "#/entities/ResumeTemplate"
       },
-      {
-        "path": "/fonts/{fontId}",
-        "definition": {
-          "entityName": "Font",
-          "schema": {
-            "$ref": "#/backend/entities/Font"
-          },
-          "description": "Stores font definitions used in resume templates.",
-          "params": [
-            {
-              "name": "fontId",
-              "description": "Unique identifier for the font."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed for multi-page resume templates. The core collection is `resumeTemplates`. To ensure data integrity and simplify security rules, the `pages` and their nested `sections` are stored directly inside each `resumeTemplate` document. This denormalization avoids complex `get()` calls in security rules, ensuring authorization independence. The separate `fonts` collection allows for font reuse across different templates. This design facilitates creating, managing, and securing complex, multi-page templates efficiently."
+      "description": "Stores resume templates. Data is denormalized to include pages and sections directly within the template document for authorization independence and simpler queries."
+    },
+    "fonts/{fontId}": {
+      "schema": {
+        "$ref": "#/entities/Font"
+      },
+      "description": "Stores font definitions used in resume templates."
+    }
   }
 }
