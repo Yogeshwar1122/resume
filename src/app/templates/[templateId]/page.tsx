@@ -6,7 +6,7 @@ import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { useDoc, useFirestore, useMemoFirebase, useAuth } from '@/firebase';
 import type { ResumeTemplate, Page, Section } from '@/lib/types';
@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { PlusCircle, Trash2, Edit, Save } from 'lucide-react';
@@ -29,6 +29,8 @@ const sectionSchema = z.object({
     fontSize: z.number().optional(),
     fontFamily: z.string().optional(),
     color: z.string().optional(),
+    bold: z.boolean().optional(),
+    italic: z.boolean().optional()
   }),
   layout: z.string(),
   visibility: z.boolean().optional(),
@@ -68,14 +70,16 @@ function TemplateDetailPage() {
 
     const form = useForm<z.infer<typeof templateSchema>>({
         resolver: zodResolver(templateSchema),
+        values: template, // Use values to sync form with fetched data
     });
     
-    const { fields: sectionFields, append: appendSection, remove: removeSection, update: updateSection } = useFieldArray({
+    const { fields: sectionFields, append: appendSection, remove: removeSection } = useFieldArray({
         control: form.control,
         name: "sections",
+        keyName: "key" // Use a different key name to avoid conflict with 'id'
     });
 
-    useState(() => {
+    useEffect(() => {
       if (template) {
         form.reset(template);
       }
@@ -96,8 +100,8 @@ function TemplateDetailPage() {
 
     const isOwner = user && template.creatorId === user.uid;
 
-    const getSectionById = (sectionId: string): Section | undefined => {
-        return template.sections.find(s => s.sectionId === sectionId);
+    const getSectionIndexBySectionId = (sectionId: string): number => {
+        return form.getValues('sections').findIndex(s => s.sectionId === sectionId);
     }
     
     async function onSubmit(values: z.infer<typeof templateSchema>) {
@@ -114,7 +118,7 @@ function TemplateDetailPage() {
     }
     
     const handleAddNewSection = (page: Page) => {
-        if (!templateRef) return;
+        if (!templateRef || !template) return;
         const newSectionId = `section_${Date.now()}`;
         const newSection: Section = {
             sectionId: newSectionId,
@@ -122,12 +126,22 @@ function TemplateDetailPage() {
             title: "New Section",
             fields: ["Field 1", "Field 2"],
             style: { fontFamily: "Roboto", fontSize: 12 },
-            layout: 'single-column'
+            layout: 'single-column',
+            visibility: true
         };
 
+        const pageIndex = template.pages.findIndex(p => p.pageId === page.pageId);
+        if (pageIndex === -1) return;
+
+        const updatedPages = [...template.pages];
+        updatedPages[pageIndex] = {
+            ...updatedPages[pageIndex],
+            sections: [...updatedPages[pageIndex].sections, newSectionId]
+        };
+        
         updateDoc(templateRef, {
             sections: arrayUnion(newSection),
-            [`pages.${template.pages.findIndex(p => p.pageId === page.pageId)}.sections`]: arrayUnion(newSectionId)
+            pages: updatedPages
         }).then(() => {
             toast({ title: "Section Added" });
         }).catch(e => {
@@ -136,15 +150,24 @@ function TemplateDetailPage() {
     };
 
     const handleRemoveSection = async (page: Page, sectionId: string) => {
-        if (!templateRef) return;
+        if (!templateRef || !template) return;
 
         const sectionToRemove = template.sections.find(s => s.sectionId === sectionId);
         if (!sectionToRemove) return;
+
+        const pageIndex = template.pages.findIndex(p => p.pageId === page.pageId);
+        if (pageIndex === -1) return;
+
+        const updatedPages = [...template.pages];
+        updatedPages[pageIndex] = {
+            ...updatedPages[pageIndex],
+            sections: updatedPages[pageIndex].sections.filter(id => id !== sectionId)
+        };
         
         try {
              await updateDoc(templateRef, {
                 sections: arrayRemove(sectionToRemove),
-                [`pages.${template.pages.findIndex(p => p.pageId === page.pageId)}.sections`]: arrayRemove(sectionId)
+                pages: updatedPages
             });
             toast({ title: "Section Removed" });
         } catch(e: any) {
@@ -156,7 +179,7 @@ function TemplateDetailPage() {
     return (
         <div className="container mx-auto p-8">
              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                     <header className="mb-8 flex justify-between items-start">
                         <div>
                             {isEditMode ? (
@@ -227,7 +250,7 @@ function TemplateDetailPage() {
                                 </Button>
                                 ) : (
                                 <>
-                                    <Button type="button" variant="outline" onClick={() => setIsEditMode(false)}>Cancel</Button>
+                                    <Button type="button" variant="outline" onClick={() => { setIsEditMode(false); form.reset(template);}}>Cancel</Button>
                                     <Button type="submit" disabled={form.formState.isSubmitting}>
                                         <Save className="mr-2 h-4 w-4" /> Save
                                     </Button>
@@ -239,7 +262,7 @@ function TemplateDetailPage() {
 
                     <div className="space-y-8">
                         <h2 className="text-2xl font-semibold border-b pb-2">Pages &amp; Sections</h2>
-                        {template.pages.sort((a, b) => a.order - b.order).map((page: Page) => (
+                        {form.getValues('pages').sort((a, b) => a.order - b.order).map((page: Page) => (
                             <Card key={page.pageId}>
                                 <CardHeader>
                                     <CardTitle>{page.title}</CardTitle>
@@ -247,23 +270,63 @@ function TemplateDetailPage() {
                                 </CardHeader>
                                 <CardContent className="grid gap-4 md:grid-cols-2">
                                     {page.sections.map(sectionId => {
-                                        const section = getSectionById(sectionId);
-                                        if (!section) return null;
+                                        const sectionIndex = getSectionIndexBySectionId(sectionId);
+                                        if (sectionIndex === -1) return null;
 
                                         return (
-                                            <Card key={section.sectionId} className="bg-muted/30 relative">
-                                                <CardHeader>
-                                                    <CardTitle className="text-lg">{section.title}</CardTitle>
-                                                    <CardDescription>ID: {section.sectionId}</CardDescription>
-                                                </CardHeader>
-                                                <CardContent>
-                                                    <p className="text-sm font-medium mb-2">Fields:</p>
-                                                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-                                                        {section.fields.map(field => <li key={field}>{field}</li>)}
-                                                    </ul>
-                                                </CardContent>
+                                            <Card key={sectionId} className="bg-muted/30 relative p-4">
+                                                {isEditMode ? (
+                                                    <div className="space-y-4">
+                                                        <FormField
+                                                            control={form.control}
+                                                            name={`sections.${sectionIndex}.title`}
+                                                            render={({ field }) => (
+                                                                <FormItem>
+                                                                    <FormLabel>Section Title</FormLabel>
+                                                                    <FormControl>
+                                                                        <Input {...field} />
+                                                                    </FormControl>
+                                                                    <FormMessage />
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                        <FormField
+                                                            control={form.control}
+                                                            name={`sections.${sectionIndex}.fields`}
+                                                            render={({ field }) => (
+                                                                <FormItem>
+                                                                    <FormLabel>Fields</FormLabel>
+                                                                    <FormControl>
+                                                                        <Textarea 
+                                                                            value={field.value.join('\n')}
+                                                                            onChange={(e) => field.onChange(e.target.value.split('\n'))}
+                                                                            placeholder="One field per line"
+                                                                        />
+                                                                    </FormControl>
+                                                                    <FormDescription>
+                                                                        Enter one field name per line.
+                                                                    </FormDescription>
+                                                                    <FormMessage />
+                                                                </FormItem>
+                                                            )}
+                                                        />
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <CardHeader className="p-0 mb-2">
+                                                            <CardTitle className="text-lg">{form.getValues(`sections.${sectionIndex}.title`)}</CardTitle>
+                                                            <CardDescription>ID: {sectionId}</CardDescription>
+                                                        </CardHeader>
+                                                        <CardContent className="p-0">
+                                                            <p className="text-sm font-medium mb-2">Fields:</p>
+                                                            <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                                                                {form.getValues(`sections.${sectionIndex}.fields`).map(field => <li key={field}>{field}</li>)}
+                                                            </ul>
+                                                        </CardContent>
+                                                    </>
+                                                )}
                                                 {isEditMode && isOwner && (
-                                                    <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2 text-destructive" onClick={() => handleRemoveSection(page, section.sectionId)}>
+                                                    <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2 text-destructive" onClick={() => handleRemoveSection(page, sectionId)}>
                                                         <Trash2 className="w-4 h-4"/>
                                                     </Button>
                                                 )}
@@ -292,3 +355,5 @@ export default function TemplateDetail() {
         </FirebaseClientProvider>
     );
 }
+
+    
