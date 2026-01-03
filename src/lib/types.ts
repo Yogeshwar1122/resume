@@ -81,7 +81,7 @@ export type Page = {
   title: string;
   order: number;
   layout: 'single-column' | 'two-column' | 'grid';
-  sections: Section[];
+  sections: string[]; // This is now a list of section IDs
 };
 
 export type ResumeTemplate = {
@@ -96,6 +96,7 @@ export type ResumeTemplate = {
   };
   fonts: string[];
   pages: Page[];
+  sections: Section[]; // All sections are stored here
   assetUrls?: string[];
   downloadableFileUrl?: string;
   createdAt: Timestamp;

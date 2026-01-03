@@ -47,6 +47,13 @@
             "$ref": "#/backend/entities/Page"
           }
         },
+        "sections": {
+          "type": "array",
+          "description": "A list of all Section entities available in the template.",
+          "items": {
+             "$ref": "#/backend/entities/Section"
+          }
+        },
         "assetUrls": {
           "type": "array",
           "description": "URLs to assets (images, icons, etc.) stored in Firebase Storage.",
@@ -76,6 +83,7 @@
         "colors",
         "fonts",
         "pages",
+        "sections",
         "createdAt",
         "updatedAt"
       ]
@@ -104,9 +112,9 @@
         },
         "sections": {
           "type": "array",
-          "description": "An ordered list of Section entities within this page.",
+          "description": "An ordered list of section IDs belonging to this page.",
           "items": {
-            "$ref": "#/backend/entities/Section"
+            "type": "string"
           }
         }
       },
