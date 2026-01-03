@@ -5,12 +5,13 @@ import { AppHeader } from '@/components/header';
 import { ResumeEditor } from '@/components/resume-editor';
 import { ResumePreview } from '@/components/resume-preview';
 import { initialResumeData } from '@/lib/initial-data';
-import type { ResumeData } from '@/lib/types';
+import type { ResumeData, Template } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
   const [isClient, setIsClient] = useState(false);
+  const [template, setTemplate] = useState<Template>('classic');
 
   useEffect(() => {
     setIsClient(true);
@@ -26,7 +27,10 @@ export default function Home() {
                     <Skeleton className="h-8 w-8 rounded-md" />
                     <Skeleton className="h-6 w-48" />
                 </div>
-                <Skeleton className="h-10 w-28 rounded-md" />
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-10 w-24" />
+                  <Skeleton className="h-10 w-28 rounded-md" />
+                </div>
                 </div>
             </div>
          </header>
@@ -49,7 +53,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <AppHeader />
+      <AppHeader template={template} onTemplateChange={setTemplate} />
       <div className="grid md:grid-cols-2 flex-1 overflow-hidden">
         <aside className="overflow-y-auto p-8 print:hidden">
           <div className="mx-auto max-w-4xl">
@@ -59,7 +63,7 @@ export default function Home() {
         </aside>
         <main className="bg-muted/50 overflow-y-auto p-8 print:!bg-white print:p-0 print:overflow-visible">
             <div className="mx-auto max-w-4xl">
-              <ResumePreview data={resumeData} />
+              <ResumePreview data={resumeData} template={template} />
             </div>
         </main>
       </div>

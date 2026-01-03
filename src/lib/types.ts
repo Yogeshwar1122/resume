@@ -24,6 +24,12 @@ export const educationSchema = z.object({
   graduationDate: z.string(),
 });
 
+export const projectSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, 'Project name is required'),
+  description: z.string(),
+});
+
 export const skillsSchema = z.object({
   content: z.string(),
 });
@@ -32,6 +38,7 @@ export const resumeSchema = z.object({
   personalInfo: personalInfoSchema,
   experience: z.array(experienceSchema),
   education: z.array(educationSchema),
+  projects: z.array(projectSchema),
   skills: skillsSchema,
 });
 
@@ -39,4 +46,6 @@ export type ResumeData = z.infer<typeof resumeSchema>;
 export type PersonalInfo = z.infer<typeof personalInfoSchema>;
 export type Experience = z.infer<typeof experienceSchema>;
 export type Education = z.infer<typeof educationSchema>;
+export type Project = z.infer<typeof projectSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
+export type Template = 'classic' | 'modern';

@@ -38,6 +38,11 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
     control: form.control,
     name: 'education',
   });
+
+  const { fields: projectFields, append: appendProject, remove: removeProject } = useFieldArray({
+    control: form.control,
+    name: 'projects',
+  });
   
   useEffect(() => {
     const subscription = form.watch((value) => {
@@ -199,6 +204,41 @@ export function ResumeEditor({ value, onChange }: ResumeEditorProps) {
                 ))}
                  <Button type="button" variant="outline" onClick={() => appendEducation({ id: generateId(), institution: '', degree: '', graduationDate: '' })}>
                     <PlusCircle className="mr-2 h-4 w-4"/> Add Education
+                </Button>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="projects">
+            <AccordionTrigger className="text-xl font-bold font-headline">Projects</AccordionTrigger>
+            <AccordionContent className="space-y-6 pt-4">
+                {projectFields.map((field, index) => (
+                    <div key={field.id} className="p-4 border rounded-lg relative space-y-4 bg-card">
+                        <FormField name={`projects.${index}.name`} control={form.control} render={({ field }) => (
+                            <FormItem><FormLabel>Project Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField name={`projects.${index}.description`} control={form.control} render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Description</FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Textarea {...field} rows={4} placeholder="Describe your project..." className="pr-12" />
+                                    <Button type="button" size="icon" variant="ghost" className="absolute top-2 right-2 h-8 w-8 text-primary hover:bg-accent" disabled={aiLoading === `project-projects.${index}.description`} onClick={() => handleAiSuggestion('project description', `Project name: ${form.getValues(`projects.${index}.name`)}`, `projects.${index}.description`)}>
+                                      {aiLoading === `project-projects.${index}.description` ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                                      <span className="sr-only">Generate with AI</span>
+                                    </Button>
+                                  </div>
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )} />
+                        <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2 text-destructive hover:bg-destructive/10" onClick={() => removeProject(index)}>
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Remove Project</span>
+                        </Button>
+                    </div>
+                ))}
+                 <Button type="button" variant="outline" onClick={() => appendProject({ id: generateId(), name: '', description: '' })}>
+                    <PlusCircle className="mr-2 h-4 w-4"/> Add Project
                 </Button>
             </AccordionContent>
           </AccordionItem>

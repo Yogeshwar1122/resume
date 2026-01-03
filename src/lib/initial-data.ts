@@ -45,6 +45,13 @@ export const initialResumeData: ResumeData = {
       graduationDate: 'May 2015',
     },
   ],
+  projects: [
+    {
+      id: generateId(),
+      name: 'Resume Builder AI',
+      description: 'Developed a web application that uses AI to help users create professional resumes. Implemented features for editing, previewing, and exporting resumes.',
+    },
+  ],
   skills: {
     content: 'Project Management, Agile Methodologies, Scrum, JIRA, Confluence, Budget Management, Team Leadership, Communication',
   },

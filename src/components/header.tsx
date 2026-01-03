@@ -3,8 +3,15 @@
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
 import { Logo } from '@/components/icons';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Template } from '@/lib/types';
 
-export function AppHeader() {
+interface AppHeaderProps {
+    template: Template;
+    onTemplateChange: (template: Template) => void;
+}
+
+export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
   const handlePrint = () => {
     window.print();
   };
@@ -19,7 +26,16 @@ export function AppHeader() {
               ResumeForge AI
             </h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
+            <Select value={template} onValueChange={(value) => onTemplateChange(value as Template)}>
+                <SelectTrigger className="w-[120px]">
+                    <SelectValue placeholder="Template" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="classic">Classic</SelectItem>
+                    <SelectItem value="modern">Modern</SelectItem>
+                </SelectContent>
+            </Select>
             <Button variant="default" onClick={handlePrint}>
               <Download className="mr-2 h-4 w-4" />
               Export PDF
