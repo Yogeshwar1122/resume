@@ -28,12 +28,17 @@ export function AppHeader({ template, onTemplateChange }: AppHeaderProps) {
           </div>
           <div className="flex items-center gap-4">
             <Select value={template} onValueChange={(value) => onTemplateChange(value as Template)}>
-                <SelectTrigger className="w-[120px]">
+                <SelectTrigger className="w-[140px]">
                     <SelectValue placeholder="Template" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="classic">Classic</SelectItem>
                     <SelectItem value="modern">Modern</SelectItem>
+                    <SelectItem value="minimalist">Minimalist</SelectItem>
+                    <SelectItem value="bold">Bold</SelectItem>
+                    <SelectItem value="elegant">Elegant</SelectItem>
+                    <SelectItem value="deep-purple">Deep Purple</SelectItem>
+                    <SelectItem value="forest-green">Forest Green</SelectItem>
                 </SelectContent>
             </Select>
             <Button variant="default" onClick={handlePrint}>
