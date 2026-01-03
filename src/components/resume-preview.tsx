@@ -101,9 +101,8 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   // Simple content distribution logic
   pages[0].summary = true;
   pages[0].experience = experience.slice(0, 1);
-  pages[0].education = education;
-  
   pages[1].experience = experience.slice(1);
+  pages[1].education = education;
   pages[1].projects = projects;
   pages[1].skills = true;
 
@@ -145,13 +144,12 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
       </div>
   );
 
-  const renderSkills = (skillsContent: string, isSidebar: boolean) => {
-    const skillsArray = skillsContent.split(/, ?|\n/).map(s => s.trim()).filter(Boolean);
+  const renderSkills = (skillsItems: string[], isSidebar: boolean) => {
     if(isSidebar) {
         const corpT = templates['corporate-blue'];
-        const midpoint = Math.ceil(skillsArray.length / 2);
-        const col1 = skillsArray.slice(0, midpoint);
-        const col2 = skillsArray.slice(midpoint);
+        const midpoint = Math.ceil(skillsItems.length / 2);
+        const col1 = skillsItems.slice(0, midpoint);
+        const col2 = skillsItems.slice(midpoint);
 
         return (
              <div className="grid grid-cols-2 gap-x-4">
@@ -166,7 +164,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     }
     return (
      <div className={cn("leading-relaxed flex flex-wrap gap-2", t.sectionContent)}>
-        {skillsArray.map((skill, index) => (
+        {skillsItems.map((skill, index) => (
             <span key={index} className={cn(t.skillTag as string)}>
                 {skill}
             </span>
@@ -222,23 +220,23 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     {pageIndex === 0 && (
                         <section id="contact" className="mb-8">
                             <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                            <div className="space-y-3 text-sm">
+                            <div className="space-y-3 text-sm break-words">
                                 {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
-                                    <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
+                                    <Mail className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.email}</span>
                                 </a>}
                                 {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={cn(corpT.contactLink, 'whitespace-nowrap')}>
                                     <Phone className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.phone}</span>
                                 </a>}
                                 {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
-                                    <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span className="break-words">{personalInfo.address}</span>
+                                    <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
                                 </p>}
                             </div>
                         </section>
                     )}
-                     {page.skills && skills.content && (
+                     {page.skills && skills.items.length > 0 && (
                         <section>
                             <h2 className={corpT.sidebarSectionTitle}>Skills</h2>
-                            {renderSkills(skills.content, true)}
+                            {renderSkills(skills.items, true)}
                         </section>
                     )}
                 </aside>
@@ -283,9 +281,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                     <h2 className={t.sectionTitle}>Projects</h2>
                     <div className="space-y-6">{page.projects.map(renderProjects)}</div>
                 </section>}
-                {page.skills && skills.content && <section>
+                {page.skills && skills.items.length > 0 && <section>
                     <h2 className={t.sectionTitle}>Skills</h2>
-                    {renderSkills(skills.content, false)}
+                    {renderSkills(skills.items, false)}
                 </section>}
             </main>
         </Page>

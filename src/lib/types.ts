@@ -2,6 +2,8 @@
 import { z } from 'zod';
 import { Timestamp } from 'firebase/firestore';
 
+/* ---------------- PERSONAL INFO ---------------- */
+
 export const personalInfoSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().email('Invalid email address'),
@@ -12,6 +14,8 @@ export const personalInfoSchema = z.object({
   jobTitle: z.string().optional(),
 });
 
+/* ---------------- EXPERIENCE ---------------- */
+
 export const experienceSchema = z.object({
   id: z.string(),
   jobTitle: z.string().min(1, 'Job title is required'),
@@ -21,6 +25,8 @@ export const experienceSchema = z.object({
   description: z.string(),
 });
 
+/* ---------------- EDUCATION ---------------- */
+
 export const educationSchema = z.object({
   id: z.string(),
   institution: z.string().min(1, 'Institution is required'),
@@ -28,15 +34,30 @@ export const educationSchema = z.object({
   graduationDate: z.string(),
 });
 
+/* ---------------- PROJECTS ---------------- */
+
 export const projectSchema = z.object({
   id: z.string(),
   name: z.string().min(1, 'Project name is required'),
   description: z.string(),
 });
 
-export const skillsSchema = z.object({
-  content: z.string(),
-});
+/* ---------------- SKILLS (FIXED DATA MODEL) ---------------- */
+
+export const skillsSchema = z
+  .object({
+    content: z.string().optional(),
+  })
+  .transform((data) => ({
+    items: data.content
+        ?.split(/,|\n/)
+        .map(s => s.trim())
+        .filter(Boolean) ?? [],
+    content: data.content ?? '',
+  }));
+
+
+/* ---------------- RESUME ---------------- */
 
 export const resumeSchema = z.object({
   personalInfo: personalInfoSchema,
@@ -46,6 +67,8 @@ export const resumeSchema = z.object({
   skills: skillsSchema,
 });
 
+/* ---------------- TYPES ---------------- */
+
 export type ResumeData = z.infer<typeof resumeSchema>;
 export type PersonalInfo = z.infer<typeof personalInfoSchema>;
 export type Experience = z.infer<typeof experienceSchema>;
@@ -53,10 +76,18 @@ export type Education = z.infer<typeof educationSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Skills = z.infer<typeof skillsSchema>;
 
-export type Template = 'classic' | 'modern' | 'minimalist' | 'bold' | 'elegant' | 'corporate-blue' | 'deep-purple' | 'forest-green' | string;
+export type Template =
+  | 'classic'
+  | 'modern'
+  | 'minimalist'
+  | 'bold'
+  | 'elegant'
+  | 'corporate-blue'
+  | 'deep-purple'
+  | 'forest-green'
+  | string;
 
-
-// From backend.json - Multi-page structure
+/* ---------------- TEMPLATE / PAGE STRUCTURE (UNCHANGED) ---------------- */
 
 export type SectionStyle = {
   fontSize?: number;
@@ -81,7 +112,7 @@ export type Page = {
   title: string;
   order: number;
   layout: 'single-column' | 'two-column' | 'grid';
-  sections: string[]; // This is now a list of section IDs
+  sections: string[];
 };
 
 export type ResumeTemplate = {
@@ -96,7 +127,7 @@ export type ResumeTemplate = {
   };
   fonts: string[];
   pages: Page[];
-  sections: Section[]; // All sections are stored here
+  sections: Section[];
   assetUrls?: string[];
   downloadableFileUrl?: string;
   createdAt: Timestamp;
@@ -104,8 +135,8 @@ export type ResumeTemplate = {
 };
 
 export type Font = {
-    id: string;
-    creatorId: string;
-    name: string;
-    url: string;
+  id: string;
+  creatorId: string;
+  name: string;
+  url: string;
 };

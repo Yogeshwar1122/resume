@@ -1,3 +1,4 @@
+
 import type { ResumeData } from '@/lib/types';
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
@@ -54,5 +55,6 @@ export const initialResumeData: ResumeData = {
   ],
   skills: {
     content: 'Project Management, Agile Methodologies, Scrum, JIRA, Confluence, Budget Management, Team Leadership, Communication',
+    items: [],
   },
 };
