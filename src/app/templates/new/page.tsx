@@ -5,14 +5,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useAuth, useFirestore } from '@/firebase';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useAuth, useFirestore, useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
@@ -27,7 +26,7 @@ type TemplateFormData = z.infer<typeof templateSchema>;
 function NewTemplatePage() {
   const router = useRouter();
   const firestore = useFirestore();
-  const { user, isUserLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
 
   const form = useForm<TemplateFormData>({
@@ -117,17 +116,20 @@ function NewTemplatePage() {
       updatedAt: serverTimestamp(),
     };
 
-    addDocumentNonBlocking(templatesRef, newTemplateData)
-      .then((docRef) => {
+    try {
+      const docRef = await addDoc(templatesRef, newTemplateData);
+      toast({
+        title: 'Template Created!',
+        description: `The "${values.name}" template has been saved.`,
+      });
+      router.push(`/templates/${docRef.id}`); // Navigate to the new template's detail page
+    } catch (e: any) {
         toast({
-          title: 'Template Created!',
-          description: `The "${values.name}" template has been saved.`,
-        });
-        if (docRef) {
-          router.push(`/templates/${docRef.id}`); // Navigate to the new template's detail page
-        }
-      })
-      // The .catch is handled inside addDocumentNonBlocking
+            variant: "destructive",
+            title: "Error creating template",
+            description: e.message
+        })
+    }
   }
 
   if (isUserLoading) {
@@ -136,10 +138,11 @@ function NewTemplatePage() {
 
   if (!user) {
     // This is a simple placeholder. In a real app, you might show a login prompt.
+     router.push('/login');
     return (
        <div className="container mx-auto p-8">
         <h1 className="text-3xl font-bold mb-6">Create New Template</h1>
-        <p className="text-destructive">You need to be signed in to create a new template.</p>
+        <p>Redirecting to login...</p>
       </div>
     )
   }

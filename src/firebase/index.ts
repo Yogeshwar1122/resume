@@ -1,8 +1,9 @@
+
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { Auth, getAuth, signInAnonymously } from 'firebase/auth';
+import { Auth, getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
@@ -21,18 +22,6 @@ export function initializeFirebase() {
   } else {
     firebaseApp = getApp();
   }
-
-  const auth = getAuth(firebaseApp);
-
-  // Automatically sign in users anonymously if they are not already signed in.
-  // This is useful for development and for apps that don't require full user accounts.
-  // The onAuthStateChanged listener in the provider will handle the user object.
-  if (!auth.currentUser) {
-      signInAnonymously(auth).catch((error) => {
-        console.error("Anonymous sign-in failed:", error);
-      });
-  }
-
 
   return getSdks(firebaseApp);
 }
