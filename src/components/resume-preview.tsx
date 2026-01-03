@@ -77,7 +77,7 @@ const templates = {
       date: "text-xs text-slate-500",
       descriptionList: "mt-1 list-disc list-inside text-sm text-slate-600 space-y-1",
       contactLink: "flex items-start gap-3 hover:opacity-80 transition-opacity",
-      skillList: "text-sm list-inside list-disc space-y-1 text-white",
+      skillList: "text-sm list-inside list-disc space-y-1",
     },
 };
 
@@ -100,14 +100,13 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
   // Simple content distribution logic
   pages[0].summary = true;
-  pages[0].experience = experience.slice(0, 2);
-  pages[0].skills = true;
+  pages[0].experience = experience.slice(0, 1);
+  pages[0].education = education;
   
-  pages[1].experience = experience.slice(2);
-  pages[1].education = education;
-  pages[1].projects = projects.slice(0, 1);
+  pages[1].experience = experience.slice(1);
+  pages[1].projects = projects;
+  pages[1].skills = true;
 
-  pages[2].projects = projects.slice(1);
 
   // Filter out empty pages for rendering, but always render at least one.
   let pagesToRender = pages.filter(p => p.summary || p.experience.length > 0 || p.education.length > 0 || p.projects.length > 0 || p.skills);
@@ -203,7 +202,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                         </section>}
                      </>
                    )}
-                  
+
                   {page.experience.length > 0 && <section className="mb-6">
                       <h2 className={corpT.sectionTitle}>Experience {pageIndex > 0 && page.experience.length > 0 && "(Continued)"}</h2>
                       <div className="space-y-4">{page.experience.map(renderExperience)}</div>
@@ -227,8 +226,8 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                                 {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
                                     <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
                                 </a>}
-                                {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={corpT.contactLink}>
-                                    <Phone className="w-4 h-4 shrink-0 mt-1" /> <span className="whitespace-nowrap">{personalInfo.phone}</span>
+                                {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={cn(corpT.contactLink, 'whitespace-nowrap')}>
+                                    <Phone className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.phone}</span>
                                 </a>}
                                 {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
                                     <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span className="break-words">{personalInfo.address}</span>
@@ -294,4 +293,3 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
-
