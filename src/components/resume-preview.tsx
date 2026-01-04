@@ -67,8 +67,8 @@ const templates = {
      'corporate-blue': {
       container: "bg-white text-gray-800 font-body",
       pageContent: "flex h-full",
-      mainColumn: "w-[65%] pr-[10mm] box-border",
-      sidebarColumn: "w-[35%] box-border bg-slate-800 text-white -my-[24mm] -mr-[20mm] p-[24mm_12mm]",
+      mainColumn: "w-[65%] pr-[10mm]",
+      sidebarColumn: "w-[35%] bg-slate-800 text-white -my-[24mm] -mr-[20mm] p-[24mm_12mm]",
       headerName: "text-4xl font-bold text-slate-800 font-headline",
       jobTitlePreview: "text-lg text-slate-600",
       sectionTitle: "text-lg font-bold text-slate-800 uppercase tracking-wider mb-4",
@@ -77,7 +77,10 @@ const templates = {
       company: "text-sm text-slate-600",
       date: "text-xs text-slate-500",
       descriptionList: "mt-1 list-disc list-inside text-sm text-slate-600 space-y-1",
-      contactLink: "flex items-start gap-3",
+      contactList: "space-y-3 text-sm",
+      contactItem: "flex items-start gap-3",
+      contactIcon: "w-4 h-4 shrink-0 mt-1",
+      skillGrid: "grid grid-cols-2 gap-x-4",
       skillList: "text-sm list-inside list-disc space-y-1.5",
     },
 };
@@ -99,7 +102,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     experience: [], education: [], projects: [], skills: false, summary: false
   }));
 
+  // Page Content Distribution
   pages[0].summary = true;
+  pages[0].skills = true;
   
   pages[0].experience = experience.slice(0, 2);
   pages[1].experience = experience.slice(2, 4);
@@ -108,8 +113,6 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   
   pages[1].education = education;
   pages[1].projects = projects;
-  pages[0].skills = true; 
-
 
   let pagesToRender = pages
   .filter(p =>
@@ -165,7 +168,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
         const col2 = skillsItems.slice(midpoint);
 
         return (
-             <div className="grid grid-cols-2 gap-x-4">
+             <div className={corpT.skillGrid}>
                 <ul className={corpT.skillList}>
                     {col1.map((skill, i) => <li key={`col1-${i}`}>{skill}</li>)}
                 </ul>
@@ -234,22 +237,22 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                         {pageIndex === 0 && (
                             <section id="contact">
                                 <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                                <ul className="space-y-3 text-sm">
+                                <ul className={corpT.contactList}>
                                     {personalInfo.email && 
-                                        <li className="flex items-start gap-3">
-                                            <Mail className="w-4 h-4 shrink-0 mt-1" /> 
+                                        <li className={corpT.contactItem}>
+                                            <Mail className={corpT.contactIcon} /> 
                                             <span className="break-all">{personalInfo.email}</span>
                                         </li>
                                     }
                                     {personalInfo.phone && 
-                                        <li className="flex items-start gap-3">
-                                            <Phone className="w-4 h-4 shrink-0 mt-1" /> 
+                                        <li className={corpT.contactItem}>
+                                            <Phone className={corpT.contactIcon} /> 
                                             <span className="whitespace-nowrap">{personalInfo.phone}</span>
                                         </li>
                                     }
                                     {personalInfo.address && 
-                                        <li className="flex items-start gap-3">
-                                            <MapPin className="w-4 h-4 shrink-0 mt-1" /> 
+                                        <li className={corpT.contactItem}>
+                                            <MapPin className={corpT.contactIcon} /> 
                                             <span>{personalInfo.address}</span>
                                         </li>
                                     }
