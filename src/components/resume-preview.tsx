@@ -68,17 +68,17 @@ const templates = {
       container: "bg-white text-gray-800 font-body",
       pageContent: "flex h-full",
       mainColumn: "w-[65%] pr-[10mm] box-border",
-      sidebarColumn: "w-[35%] box-border bg-slate-800 text-white -my-[24mm] -mr-[20mm] p-[24mm_20mm]",
+      sidebarColumn: "w-[35%] box-border bg-slate-800 text-white -my-[24mm] -mr-[20mm] p-[24mm_12mm]",
       headerName: "text-4xl font-bold text-slate-800 font-headline",
       jobTitlePreview: "text-lg text-slate-600",
-      sectionTitle: "text-lg font-bold text-slate-800 uppercase tracking-wider mb-2",
-      sidebarSectionTitle: "text-lg font-bold uppercase tracking-wider mb-4 text-white",
+      sectionTitle: "text-lg font-bold text-slate-800 uppercase tracking-wider mb-4",
+      sidebarSectionTitle: "text-base font-bold uppercase tracking-wider mb-2.5 text-white",
       jobTitle: "font-semibold text-slate-700",
       company: "text-sm text-slate-600",
       date: "text-xs text-slate-500",
       descriptionList: "mt-1 list-disc list-inside text-sm text-slate-600 space-y-1",
-      contactLink: "flex items-start gap-3 hover:opacity-80 transition-opacity",
-      skillList: "text-sm list-inside list-disc space-y-1",
+      contactLink: "flex items-start gap-3",
+      skillList: "text-sm list-inside list-disc space-y-1.5",
     },
 };
 
@@ -95,29 +95,22 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   const t = templates[template as keyof typeof templates] || templates.classic;
 
   const MAX_PAGES = 4;
-  // This is the core page logic. It creates an array of page objects.
   const pages: PageContent[] = Array.from({ length: MAX_PAGES }, () => ({
     experience: [], education: [], projects: [], skills: false, summary: false
   }));
 
-  // This is where content is distributed to the pages.
   pages[0].summary = true;
   
-  // --- CORRECT & SAFE .slice() LOGIC (NO FUNCTIONS) ---
   pages[0].experience = experience.slice(0, 2);
   pages[1].experience = experience.slice(2, 4);
   pages[2].experience = experience.slice(4, 6);
   pages[3].experience = experience.slice(6, 8);
-  // --- END OF LOGIC ---
   
-  // Assign other sections to page 2 (or flow them logically if needed)
   pages[1].education = education;
   pages[1].projects = projects;
-  pages[0].skills = true; // Skills on page 1 sidebar
-  
+  pages[0].skills = true; 
 
 
-  // Filter out empty pages for rendering, but always render at least one.
   let pagesToRender = pages
   .filter(p =>
     p.summary ||
@@ -172,7 +165,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
         const col2 = skillsItems.slice(midpoint);
 
         return (
-             <div className="grid grid-cols-2 gap-x-4">
+             <div className="grid grid-cols-2 gap-x-2.5">
                 <ul className={corpT.skillList}>
                     {col1.map((skill, i) => <li key={`col1-${i}`}>{skill}</li>)}
                 </ul>
@@ -237,11 +230,11 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                   </section>}
                 </main>
                 <aside className={corpT.sidebarColumn}>
-                    <div className="break-words">
+                    <div className="space-y-4 break-words">
                         {pageIndex === 0 && (
-                            <section id="contact" className="mb-8">
+                            <section id="contact">
                                 <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                                <ul className="space-y-3 text-sm">
+                                <ul className="space-y-2 text-sm">
                                     {personalInfo.email && 
                                         <li className="flex items-start gap-3">
                                             <Mail className="w-4 h-4 shrink-0 mt-1" /> 
@@ -322,5 +315,3 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
-
-    
