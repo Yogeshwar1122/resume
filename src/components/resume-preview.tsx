@@ -72,7 +72,7 @@ const templates = {
       headerName: "text-4xl font-bold text-slate-800 font-headline",
       jobTitlePreview: "text-lg text-slate-600",
       sectionTitle: "text-lg font-bold text-slate-800 uppercase tracking-wider mb-4",
-      sidebarSectionTitle: "text-base font-bold uppercase tracking-wider mb-2.5 text-white",
+      sidebarSectionTitle: "text-lg font-bold uppercase tracking-wider mb-2.5 text-white",
       jobTitle: "font-semibold text-slate-700",
       company: "text-sm text-slate-600",
       date: "text-xs text-slate-500",
@@ -165,7 +165,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
         const col2 = skillsItems.slice(midpoint);
 
         return (
-             <div className="grid grid-cols-2 gap-x-2.5">
+             <div className="grid grid-cols-2 gap-x-4">
                 <ul className={corpT.skillList}>
                     {col1.map((skill, i) => <li key={`col1-${i}`}>{skill}</li>)}
                 </ul>
@@ -230,11 +230,11 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                   </section>}
                 </main>
                 <aside className={corpT.sidebarColumn}>
-                    <div className="space-y-4 break-words">
+                    <div className="space-y-6 break-words">
                         {pageIndex === 0 && (
                             <section id="contact">
                                 <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                                <ul className="space-y-2 text-sm">
+                                <ul className="space-y-3 text-sm">
                                     {personalInfo.email && 
                                         <li className="flex items-start gap-3">
                                             <Mail className="w-4 h-4 shrink-0 mt-1" /> 
