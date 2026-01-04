@@ -245,13 +245,13 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                                     {personalInfo.email && 
                                         <li className="flex items-start gap-3">
                                             <Mail className="w-4 h-4 shrink-0 mt-1" /> 
-                                            <a href={`mailto:${personalInfo.email}`} className="hover:opacity-80 transition-opacity break-all">{personalInfo.email}</a>
+                                            <span className="break-all">{personalInfo.email}</span>
                                         </li>
                                     }
                                     {personalInfo.phone && 
                                         <li className="flex items-start gap-3">
                                             <Phone className="w-4 h-4 shrink-0 mt-1" /> 
-                                            <a href={`tel:${personalInfo.phone}`} className="hover:opacity-80 transition-opacity whitespace-nowrap">{personalInfo.phone}</a>
+                                            <span className="whitespace-nowrap">{personalInfo.phone}</span>
                                         </li>
                                     }
                                     {personalInfo.address && 
@@ -322,3 +322,5 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
+
+    
