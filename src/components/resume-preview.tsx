@@ -103,16 +103,17 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   // This is where content is distributed to the pages.
   pages[0].summary = true;
   
-  // --- CODE LOCATION START ---
-  // Assign first experience item to page 1, the rest to page 2
-  pages[0].experience = experience.slice(0, 1);
-  pages[1].experience = experience.slice(1);
-  // --- CODE LOCATION END ---
+  // --- CORRECT & SAFE .slice() LOGIC (NO FUNCTIONS) ---
+  pages[0].experience = experience.slice(0, 2);
+  pages[1].experience = experience.slice(2, 4);
+  pages[2].experience = experience.slice(4, 6);
+  pages[3].experience = experience.slice(6, 8);
+  // --- END OF LOGIC ---
   
   // Assign other sections to page 2 (or flow them logically if needed)
   pages[1].education = education;
   pages[1].projects = projects;
-  pages[1].skills = true;
+  pages[0].skills = true; // Skills on page 1 sidebar
   
 
 
@@ -312,4 +313,3 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
-
