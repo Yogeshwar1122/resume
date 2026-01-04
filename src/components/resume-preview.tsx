@@ -1,3 +1,4 @@
+
 import type { ResumeData, Template, Experience, Education, Project } from '@/lib/types';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -22,11 +23,12 @@ const Page = React.forwardRef<HTMLDivElement, PageProps>(({ children, className 
     minHeight: '297mm',
     padding: '24mm 20mm',
     pageBreakAfter: 'always',
+    breakAfter: 'page',
     overflow: 'hidden',
   };
 
   return (
-    <div ref={ref} style={pageStyles} className={cn("bg-white shadow-lg print:shadow-none print:rounded-none", className)}>
+    <div ref={ref} style={pageStyles} className={cn("page bg-white shadow-lg print:shadow-none print:rounded-none", className)}>
       {children}
     </div>
   );
@@ -101,8 +103,9 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   // This is where content is distributed to the pages.
   pages[0].summary = true;
   // --- CODE LOCATION START ---
-  pages[0].experience = experience.slice(0, 1); // First experience item on page 1
-  pages[1].experience = experience.slice(1);   // The rest of experience on page 2
+  // Assign first experience item to page 1, the rest to page 2
+  pages[0].experience = experience.slice(0, 1);
+  pages[1].experience = experience.slice(1);
   // --- CODE LOCATION END ---
   
   // Assign other sections to page 2 (or flow them logically if needed)
@@ -113,7 +116,15 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
 
   // Filter out empty pages for rendering, but always render at least one.
-  let pagesToRender = pages.filter(p => p.summary || p.experience.length > 0 || p.education.length > 0 || p.projects.length > 0 || p.skills);
+  let pagesToRender = pages
+  .filter(p =>
+    p.summary ||
+    p.experience.length > 0 ||
+    p.education.length > 0 ||
+    p.projects.length > 0 ||
+    p.skills
+  )
+  .slice(0, MAX_PAGES);
    if (pagesToRender.length === 0) {
     pagesToRender.push({ experience: [], education: [], projects: [], skills: true, summary: true });
   }
@@ -298,3 +309,5 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
     </div>
   );
 }
+
+    
