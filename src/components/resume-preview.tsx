@@ -241,17 +241,26 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                         {pageIndex === 0 && (
                             <section id="contact" className="mb-8">
                                 <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                                <div className="space-y-3 text-sm">
-                                    {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
-                                        <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
-                                    </a>}
-                                    {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={cn(corpT.contactLink, 'whitespace-nowrap')}>
-                                        <Phone className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.phone}</span>
-                                    </a>}
-                                    {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
-                                        <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
-                                    </p>}
-                                </div>
+                                <ul className="space-y-3 text-sm">
+                                    {personalInfo.email && 
+                                        <li className="flex items-start gap-3">
+                                            <Mail className="w-4 h-4 shrink-0 mt-1" /> 
+                                            <a href={`mailto:${personalInfo.email}`} className="hover:opacity-80 transition-opacity break-all">{personalInfo.email}</a>
+                                        </li>
+                                    }
+                                    {personalInfo.phone && 
+                                        <li className="flex items-start gap-3">
+                                            <Phone className="w-4 h-4 shrink-0 mt-1" /> 
+                                            <a href={`tel:${personalInfo.phone}`} className="hover:opacity-80 transition-opacity whitespace-nowrap">{personalInfo.phone}</a>
+                                        </li>
+                                    }
+                                    {personalInfo.address && 
+                                        <li className="flex items-start gap-3">
+                                            <MapPin className="w-4 h-4 shrink-0 mt-1" /> 
+                                            <span>{personalInfo.address}</span>
+                                        </li>
+                                    }
+                                </ul>
                             </section>
                         )}
                          {page.skills && skills.items.length > 0 && (
