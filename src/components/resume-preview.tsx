@@ -102,6 +102,7 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
 
   // This is where content is distributed to the pages.
   pages[0].summary = true;
+  
   // --- CODE LOCATION START ---
   // Assign first experience item to page 1, the rest to page 2
   pages[0].experience = experience.slice(0, 1);
@@ -235,28 +236,30 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
                   </section>}
                 </main>
                 <aside className={corpT.sidebarColumn}>
-                    {pageIndex === 0 && (
-                        <section id="contact" className="mb-8">
-                            <h2 className={corpT.sidebarSectionTitle}>Details</h2>
-                            <div className="space-y-3 text-sm">
-                                {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
-                                    <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
-                                </a>}
-                                {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={cn(corpT.contactLink, 'whitespace-nowrap')}>
-                                    <Phone className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.phone}</span>
-                                </a>}
-                                {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
-                                    <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
-                                </p>}
-                            </div>
-                        </section>
-                    )}
-                     {page.skills && skills.items.length > 0 && (
-                        <section>
-                            <h2 className={corpT.sidebarSectionTitle}>Skills</h2>
-                            {renderSkills(skills.items, true)}
-                        </section>
-                    )}
+                    <div className="break-words">
+                        {pageIndex === 0 && (
+                            <section id="contact" className="mb-8">
+                                <h2 className={corpT.sidebarSectionTitle}>Details</h2>
+                                <div className="space-y-3 text-sm">
+                                    {personalInfo.email && <a href={`mailto:${personalInfo.email}`} className={corpT.contactLink}>
+                                        <Mail className="w-4 h-4 shrink-0 mt-1" /> <span className="break-all">{personalInfo.email}</span>
+                                    </a>}
+                                    {personalInfo.phone && <a href={`tel:${personalInfo.phone}`} className={cn(corpT.contactLink, 'whitespace-nowrap')}>
+                                        <Phone className="w-4 h-4 shrink-0 mt-1" /> <span>{personalInfo.phone}</span>
+                                    </a>}
+                                    {personalInfo.address && <p className={cn(corpT.contactLink, "items-start")}>
+                                        <MapPin className="w-4 h-4 mt-1 shrink-0" /> <span>{personalInfo.address}</span>
+                                    </p>}
+                                </div>
+                            </section>
+                        )}
+                         {page.skills && skills.items.length > 0 && (
+                            <section>
+                                <h2 className={corpT.sidebarSectionTitle}>Skills</h2>
+                                {renderSkills(skills.items, true)}
+                            </section>
+                        )}
+                    </div>
                 </aside>
             </div>
           </Page>
@@ -310,4 +313,3 @@ export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps
   );
 }
 
-    
