@@ -89,8 +89,8 @@ type PageContent = {
     experience: Experience[];
     education: Education[];
     projects: Project[];
-    skills?: boolean;
-    summary?: boolean;
+    skills: boolean;
+    summary: boolean;
 };
 
 export function ResumePreview({ data, template = 'classic' }: ResumePreviewProps) {
